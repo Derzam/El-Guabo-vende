@@ -4,14 +4,41 @@
   "buildCommand": null,
   "installCommand": null,
   "outputDirectory": ".",
-  "rewrites": [{ "source": "/negocio/:slug", "destination": "/index.html" }],
+  "rewrites": [
+    {
+      "source": "/negocios",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/negocio/:negocio",
+      "destination": "/api/pagina?negocio=:negocio"
+    },
+    {
+      "source": "/anuncio/:anuncio",
+      "destination": "/api/pagina?anuncio=:anuncio"
+    }
+  ],
+  "functions": {
+    "api/pagina.js": {
+      "includeFiles": "{index.html,config.js}"
+    }
+  },
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
       ]
     }
   ]

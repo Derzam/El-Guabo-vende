@@ -11,6 +11,8 @@ Clasificados de productos y servicios para El Guabo, Ecuador. Los vendedores pub
 - `base-de-datos/2026-12-22-sin-comida.sql`: quita la categoría de comida. También aplicado.
 - `base-de-datos/2026-12-22-negocios.sql`: agrega las páginas de negocios. También aplicado.
 - `base-de-datos/2026-12-22-productos-agro.sql`: quita los mariscos del buscador. También aplicado.
+- `base-de-datos/2026-12-22-varias-fotos.sql`: hasta cinco fotos por anuncio. También aplicado.
+- `api/pagina.js`: función de Vercel que agrega nombre, precio y foto a los enlaces compartidos.
 - `base-de-datos/hacer-admin.sql`: da acceso al panel de revisión.
 
 ## Negocios
@@ -18,10 +20,14 @@ Clasificados de productos y servicios para El Guabo, Ecuador. Los vendedores pub
 - El administrador aprueba el negocio y cada cambio de sus datos. Mientras tanto sigue visible la versión anterior (`shops`); lo enviado espera en `shop_requests`.
 - La dirección no cambia aunque cambie el nombre.
 - Un negocio aprobado cambia precios y marca productos como agotados sin revisión. Lo demás sí se revisa.
-- La ruta `/negocio/...` depende de `rewrites` en `vercel.json`. En otro hosting hay que configurar lo mismo.
+- `/negocios` los muestra todos.
+
+## Enlaces compartidos
+`/negocio/...` y `/anuncio/...` pasan por `api/pagina.js`, según `rewrites` en `vercel.json`. Si Supabase no responde, la función entrega la página normal. Otro hosting necesita un equivalente. WhatsApp guarda la vista previa por un tiempo, así que un cambio de foto puede tardar en verse.
 
 ## Fotos y carga de anuncios
-- Cada foto se reduce en el teléfono de quien publica y se guarda en WebP, junto con una miniatura (`-m.webp`) para la lista.
+- Cada foto se reduce en el teléfono de quien publica y se guarda en WebP, junto con una miniatura (`-m`) para la lista y una copia JPEG (`-s.jpg`) para la vista previa en redes, porque WhatsApp no garantiza WebP.
+- Cada anuncio admite hasta cinco fotos: `photo` es la portada y `photos`, las demás.
 - Safari no crea WebP por su cuenta. En ese caso se descarga `webp/`, un codificador de unos 320 KB. Si también falla, la foto se guarda en JPEG.
 - La lista trae 24 anuncios a la vez. El buscador, los filtros y el orden se resuelven en la base y cubren todos los anuncios.
 - Si agregas o renombras una categoría, cambia `cats` en `index.html` y la columna `buscar` y la lista de `cat` en la base.
@@ -49,6 +55,5 @@ Sin un servicio SMTP propio, Supabase solo envía correos a los miembros de tu e
 - Los reportes aparecen en "Revisión". Para reportar hace falta una cuenta.
 
 ## Límites conocidos
-- Una foto por anuncio.
 - El número de WhatsApp no se verifica con un código.
 - Un proyecto gratis de Supabase se pausa tras una semana sin actividad.

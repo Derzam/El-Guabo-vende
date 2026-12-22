@@ -21,7 +21,8 @@ create table public.listings (
   zones text check (char_length(zones) <= 120),   -- servicios: zonas que atiende
   hours text check (char_length(hours) <= 120),   -- horario de atención
   price_from boolean not null default false,      -- el precio es "desde"
-  photo text,
+  photo text,                                     -- portada
+  photos text[] not null default '{}' check (cardinality(photos) <= 4 and (photo is not null or cardinality(photos) = 0)),  -- otras fotos
   sold boolean not null default false,
   status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
   reason text check (char_length(reason) <= 300),
@@ -100,9 +101,9 @@ begin
     new.id := old.id; new.owner := old.owner; new.created_at := old.created_at;
     new.approved_at := old.approved_at; new.rev := old.rev + 1;
     -- Un negocio aprobado cambia el precio de sus anuncios publicados sin pasar por revisión.
-    if (new.kind, new.title, new.cat, new.descr, new.who, new.tel, new.place, new.ship, new.photo, new.zones, new.hours)
+    if (new.kind, new.title, new.cat, new.descr, new.who, new.tel, new.place, new.ship, new.photo, new.photos, new.zones, new.hours)
        is distinct from
-       (old.kind, old.title, old.cat, old.descr, old.who, old.tel, old.place, old.ship, old.photo, old.zones, old.hours)
+       (old.kind, old.title, old.cat, old.descr, old.who, old.tel, old.place, old.ship, old.photo, old.photos, old.zones, old.hours)
        or ((new.price, new.price_from) is distinct from (old.price, old.price_from) and not (shop and old.status = 'approved')) then
       new.status := 'pending'; new.reason := null;
     elsif not admin then
@@ -112,7 +113,8 @@ begin
       if old.status <> 'approved' then new.approved_at := now(); end if;
     end if;
   end if;
-  if new.photo is not null and new.photo !~ ('^' || new.owner::text || '/[0-9a-f-]{36}\.(jpg|webp)$') then
+  if new.photo !~ ('^' || new.owner::text || '/[0-9a-f-]{36}\.(jpg|webp)$')
+     or exists (select 1 from unnest(new.photos) x where x is null or x !~ ('^' || new.owner::text || '/[0-9a-f-]{36}\.(jpg|webp)$')) then
     raise exception 'FOTO_NO_VALIDA';
   end if;
   return new;
@@ -242,12 +244,13 @@ grant execute on function public.approve_shop(uuid, integer), public.reject_shop
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('fotos', 'fotos', true, 1048576, array['image/webp', 'image/jpeg']);
 
--- La miniatura (…-m.webp) queda tan protegida como su foto.
+-- La miniatura (…-m) y la copia para redes (…-s.jpg) quedan tan protegidas como su foto.
 create function public.photo_in_use(p text) returns boolean
 language sql stable security definer set search_path = '' as
-$$ select exists (select 1 from public.listings l where l.photo = regexp_replace(p, '-m(\.[a-z]+)$', '\1'))
-  or exists (select 1 from public.shops s where s.logo = p)
-  or exists (select 1 from public.shop_requests q where q.logo = p) $$;
+$$ select exists (select 1 from public.listings l where l.photo = any (f.n) or l.photos && f.n)
+  or exists (select 1 from public.shops s where s.logo = any (f.n))
+  or exists (select 1 from public.shop_requests q where q.logo = any (f.n))
+  from (select array[b || '.webp', b || '.jpg'] n from regexp_replace(p, '(-[ms])?\.[a-z]+$', '') b) f $$;
 revoke execute on function public.photo_in_use(text) from public, anon;
 grant execute on function public.photo_in_use(text) to authenticated;
 
