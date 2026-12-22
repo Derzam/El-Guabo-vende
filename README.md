@@ -1,0 +1,36 @@
+# Guabo Vende
+
+Clasificados de productos y servicios para El Guabo, Ecuador. Los vendedores publican con su cuenta, un administrador aprueba cada anuncio y los compradores escriben por WhatsApp.
+
+## Archivos
+- `index.html`: el sitio completo.
+- `config.js`: dirección y clave pública de Supabase. Nunca pongas aquí una clave "secret" o "service_role".
+- `supabase-2.120.0.js`: biblioteca oficial de Supabase, versión 2.120.0.
+- `base-de-datos/esquema.sql`: tablas, permisos y reglas de aprobación. Ya está aplicado en el proyecto `guabo-vende`.
+- `base-de-datos/hacer-admin.sql`: da acceso al panel de revisión.
+
+## Desplegar
+Es una página estática. En el hosting, conecta este repositorio y usa:
+- Rama: `main`
+- Framework: ninguno (en Vercel, "Other")
+- Comando de compilación: vacío
+- Carpeta de salida: la raíz del repositorio
+
+Cada cambio en `main` actualiza el sitio. Después del primer despliegue, escribe la dirección del sitio en Supabase, en Authentication > URL Configuration.
+
+## Probar en tu computadora
+`python3 -m http.server 8000` y abre http://localhost:8000
+
+## Correo
+Sin un servicio SMTP propio, Supabase solo envía correos a los miembros de tu equipo. Para una prueba, desactiva "Confirm email" en Authentication. Antes de abrir al público, configura SMTP y vuelve a activarlo: sin eso no funciona "Olvidé mi contraseña".
+
+## Reglas
+- Todo anuncio nuevo o editado queda pendiente hasta que se aprueba.
+- Marcar como vendido no requiere aprobación.
+- Cada vendedor puede tener hasta 10 anuncios nuevos en revisión.
+- Los reportes aparecen en "Revisión". Para reportar hace falta una cuenta.
+
+## Límites conocidos
+- Una foto por anuncio y hasta 1000 anuncios aprobados en la página.
+- El número de WhatsApp no se verifica con un código.
+- Un proyecto gratis de Supabase se pausa tras una semana sin actividad.
