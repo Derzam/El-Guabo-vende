@@ -7,7 +7,14 @@ Clasificados de productos y servicios para El Guabo, Ecuador. Los vendedores pub
 - `config.js`: dirección y clave pública de Supabase. Nunca pongas aquí una clave "secret" o "service_role".
 - `supabase-2.120.0.js`: biblioteca oficial de Supabase, versión 2.120.0.
 - `base-de-datos/esquema.sql`: tablas, permisos y reglas de aprobación. Ya está aplicado en el proyecto `guabo-vende`.
+- `base-de-datos/2026-12-22-fotos-livianas.sql`: actualiza copias creadas antes de esa fecha. Ya está aplicado en `guabo-vende`.
 - `base-de-datos/hacer-admin.sql`: da acceso al panel de revisión.
+
+## Fotos y carga de anuncios
+- Cada foto se reduce en el teléfono de quien publica y se guarda en WebP, junto con una miniatura (`-m.webp`) para la lista.
+- Safari no crea WebP por su cuenta. En ese caso se descarga `webp/`, un codificador de unos 320 KB. Si también falla, la foto se guarda en JPEG.
+- La lista trae 24 anuncios a la vez. El buscador, los filtros y el orden se resuelven en la base y cubren todos los anuncios.
+- Si agregas o renombras una categoría, cambia `cats` en `index.html` y la columna `buscar` y la lista de `cat` en la base.
 
 ## Desplegar
 Es una página estática. En el hosting, conecta este repositorio y usa:
@@ -31,6 +38,6 @@ Sin un servicio SMTP propio, Supabase solo envía correos a los miembros de tu e
 - Los reportes aparecen en "Revisión". Para reportar hace falta una cuenta.
 
 ## Límites conocidos
-- Una foto por anuncio y hasta 1000 anuncios aprobados en la página.
+- Una foto por anuncio.
 - El número de WhatsApp no se verifica con un código.
 - Un proyecto gratis de Supabase se pausa tras una semana sin actividad.

@@ -27,7 +27,16 @@ create table public.listings (
   reason text check (char_length(reason) <= 300),
   rev integer not null default 1,
   created_at timestamptz not null default now(),
-  approved_at timestamptz
+  approved_at timestamptz,
+  -- Texto sin tildes ni mayúsculas para buscar. Las etiquetas son las de "cats" en index.html.
+  buscar text generated always as (
+    lower(regexp_replace(normalize(
+      title || ' ' || descr || ' ' || who || ' ' || coalesce(zones, '') || ' ' ||
+      case cat when 'comida' then 'Comida' when 'agro' then 'Agro y mariscos' when 'hogar' then 'Hogar'
+        when 'ropa' then 'Ropa y calzado' when 'tecno' then 'Celulares y tecnología' when 'moto' then 'Vehículos y repuestos'
+        when 'arreglo' then 'Arreglos y oficios' when 'belleza' then 'Belleza y salud' when 'flete' then 'Transporte y fletes'
+        else 'Otros' end, NFD), '[\u0300-\u036f]', '', 'g'))
+  ) stored
 );
 create index listings_public_idx on public.listings (approved_at desc) where status = 'approved' and not sold;
 create index listings_owner_idx on public.listings (owner);
@@ -75,7 +84,7 @@ begin
       if old.status <> 'approved' then new.approved_at := now(); end if;
     end if;
   end if;
-  if new.photo is not null and new.photo !~ ('^' || new.owner::text || '/[0-9a-f-]{36}\.jpg$') then
+  if new.photo is not null and new.photo !~ ('^' || new.owner::text || '/[0-9a-f-]{36}\.(jpg|webp)$') then
     raise exception 'FOTO_NO_VALIDA';
   end if;
   return new;
@@ -122,11 +131,12 @@ grant execute on function public.is_admin() to authenticated;
 -- Fotos: cada vendedor sube a su carpeta. Una foto en uso no se puede cambiar ni borrar,
 -- para que nadie la reemplace después de la aprobación.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('fotos', 'fotos', true, 1048576, array['image/jpeg']);
+values ('fotos', 'fotos', true, 1048576, array['image/webp', 'image/jpeg']);
 
+-- La miniatura (…-m.webp) queda tan protegida como su foto.
 create function public.photo_in_use(p text) returns boolean
 language sql stable security definer set search_path = '' as
-$$ select exists (select 1 from public.listings l where l.photo = p) $$;
+$$ select exists (select 1 from public.listings l where l.photo = regexp_replace(p, '-m(\.[a-z]+)$', '\1')) $$;
 revoke execute on function public.photo_in_use(text) from public, anon;
 grant execute on function public.photo_in_use(text) to authenticated;
 

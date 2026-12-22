@@ -69,7 +69,8 @@ h1{font-size:clamp(33px,3.9vw,54px)}
 .note{color:var(--soft);min-height:24px;margin-bottom:14px}
 .txt{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;min-height:44px;padding:0}
 
-#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,236px),1fr));gap:34px 18px;padding-bottom:72px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,236px),1fr));gap:34px 18px;padding-bottom:40px}
+.mas{display:flex;justify-content:center;padding-bottom:40px}
 .card{position:relative;display:flex;flex-direction:column}
 .first{grid-column:span 2;grid-row:span 2}
 .pic{position:relative;overflow:hidden;background:var(--panel);aspect-ratio:1;border-radius:16px}
@@ -188,6 +189,7 @@ footer p{max-width:60ch;font-size:17px}footer p+p{margin-top:12px}
  <h2 id="ttl" hidden></h2>
  <p class="note" id="count" role="status"></p>
  <div id="list"></div>
+ <div class="mas"><button class="go" id="mas" data-more hidden>Ver más anuncios</button></div>
 </main>
 <footer><div class="w"><h2>Trata directo y compra con cuidado</h2><div><p>El precio y la entrega se acuerdan por WhatsApp. Encuéntrate en un lugar público y revisa el producto antes de pagar.</p><p>Cada anuncio se revisa antes de aparecer, pero eso no garantiza el producto ni el trabajo. Si algo está mal, abre el anuncio y repórtalo.</p><button class="txt" data-priv>Privacidad y reglas</button></div></div></footer>
 
@@ -237,16 +239,18 @@ const cats={comida:['Comida','#ff6a3d',72,78],agro:['Agro y mariscos','#ffd000',
 
 const C=window.CONFIG||{},db=C.url&&C.key?supabase.createClient(C.url,C.key):null;
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('gv-'+k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem('gv-'+k,JSON.stringify(v))}catch{}},drop=k=>{try{localStorage.removeItem('gv-'+k)}catch{}};
-let pub=[],own=[],queue=[],reports=[],user=null,admin=false,fav=get('fav',[]),tab='home',kind='',cat='',editing=null,photo=null,after=null,timer,failed=false,loading=true,mode='in';
+let pub=[],total=0,next=0,turn=0,own=[],queue=[],reports=[],flagged=[],saved=[],shown=null,job=0,user=null,admin=false,fav=get('fav',[]),tab='home',kind='',cat='',editing=null,photo=null,after=null,timer,failed=false,loading=true,mode='in';
 const COLS='id,owner,kind,title,price,cat,descr,who,tel,place,ship,zones,hours,price_from,photo,sold,status,reason,rev,created_at,approved_at';
-const byId=i=>[...own,...queue,...pub].find(a=>a.id===i);
+const PAGE=24,seen=new Map,keep=r=>(r.forEach(a=>seen.set(a.id,a)),r),byId=i=>seen.get(i);
 const money=a=>a.price==null?'A convenir':(a.price_from?'Desde $':'$')+Number(a.price).toLocaleString('en-US',{minimumFractionDigits:a.price%1?2:0,maximumFractionDigits:2});
 const ago=t=>{const h=Math.floor((Date.now()-new Date(t))/36e5);return h<1?'Hace un momento':h<24?`Hace ${h} h`:h<48?'Ayer':`Hace ${Math.floor(h/24)} días`},when=a=>ago(a.approved_at||a.created_at);
 const src=p=>db.storage.from('fotos').getPublicUrl(p).data.publicUrl;
+const mini=p=>p.replace(/\.\w+$/,'-m$&');
 const color=a=>(cats[a.cat]||cats.otros)[1];
 // Sin foto, el título se vuelve cartel. El tamaño sale de la palabra más larga y del largo total.
 const sign=(t,c)=>{const s=Math.max(7,Math.min(27,158/Math.max(...t.split(/\s+/).map(w=>w.length)),92/Math.sqrt(t.length)));return `<div class="cartel" style="--c:${c};--s:${s.toFixed(1)}"><b>${esc(t)}</b></div>`};
-const pic=a=>a.photo?`<img loading="lazy" src="${esc(src(a.photo))}" alt="Foto de ${esc(a.title)}"><i style="--c:${color(a)}"></i>`:sign(a.title,color(a));
+// En la lista va la miniatura. Los anuncios anteriores no la tienen: si falla, se usa la foto completa.
+const pic=(a,full)=>a.photo?`<img loading="lazy" src="${esc(src(full?a.photo:mini(a.photo)))}"${full?'':` data-full="${esc(src(a.photo))}"`} alt="Foto de ${esc(a.title)}"><i style="--c:${color(a)}"></i>`:sign(a.title,color(a));
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const heart='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S3.500 15 3.500 8.800A4.500 4.500 0 0 1 12 6.800a4.500 4.500 0 0 1 8.500 2C20.500 15 12 20 12 20z"/></svg>';
 const problem=e=>{const m=String(e?.message||e);
@@ -259,20 +263,30 @@ const problem=e=>{const m=String(e?.message||e);
  if(/fetch|network/i.test(m))return 'No hay conexión con el servidor. Revisa tu internet y prueba otra vez.';
  return 'No se pudo completar. Prueba otra vez en un momento.'};
 const ok=r=>{if(r.error)throw r.error;return r.data};
+// El buscador, los filtros y el orden se resuelven en la base, para que cubran todos los anuncios y no solo los cargados.
+const activos=()=>db.from('listings').select(COLS,{count:'exact'}).eq('status','approved').eq('sold',false);
+function search(from,n){let q=activos();const z=$('zone').value,s=$('sort').value;
+ if(kind)q=q.eq('kind',kind);if(cat)q=q.eq('cat',cat);if(z)q=q.eq('place',z);
+ for(const w of norm($('q').value).replace(/[%_*\\]/g,' ').split(/\s+/).filter(Boolean))q=q.ilike('buscar',`%${w}%`);
+ q=s==='new'?q.order('approved_at',{ascending:false}):q.order('price',{ascending:s==='low',nullsFirst:false});
+ return q.order('id').range(from,from+n-1)}
+// turn: si la persona cambia el filtro mientras llega una respuesta, la respuesta vieja se descarta.
+async function page(from,n){const t=++turn,r=await search(from,n);if(t!==turn)return;const d=keep(ok(r));
+ pub=from?[...pub,...d.filter(a=>!pub.some(b=>b.id===a.id))]:d;next=from+d.length;total=d.length?r.count:from?next:0}
+async function list(more){if(!db)return;$('list').setAttribute('aria-busy','true');$('mas').disabled=true;const t=turn+1;
+ try{await page(more?next:0,PAGE);if(t===turn)failed=false}catch(e){console.error(e);if(t!==turn)return;if(more)toast(problem(e));else failed=true}
+ if(t!==turn)return;$('list').removeAttribute('aria-busy');$('mas').disabled=false;draw()}
+async function some(ids){const r=[];for(let i=0;i<ids.length;i+=100)r.push(activos().in('id',ids.slice(i,i+100)));return (await Promise.all(r)).flatMap(ok)}
 async function load(){
  if(!db){loading=false;return draw()}
  try{const q=()=>db.from('listings').select(COLS);
-  const r=await Promise.all([q().eq('status','approved').eq('sold',false).order('approved_at',{ascending:false}).limit(1000),user?q().eq('owner',user.id).order('created_at',{ascending:false}):{data:[]},admin?q().eq('status','pending').order('created_at',{ascending:true}):{data:[]},admin?db.from('reports').select('id,listing_id,reason,created_at').order('created_at',{ascending:true}):{data:[]}]);
-  [pub,own,queue,reports]=r.map(ok);failed=false}catch(e){console.error(e);failed=true}
- loading=false;draw()}
-const reported=()=>pub.filter(a=>reports.some(r=>r.listing_id===a.id));
+  const [o,p,rep,fv]=await Promise.all([user?q().eq('owner',user.id).order('created_at',{ascending:false}):{data:[]},admin?q().eq('status','pending').order('created_at',{ascending:true}):{data:[]},admin?db.from('reports').select('id,listing_id,reason,created_at').order('created_at',{ascending:true}):{data:[]},some(fav),page(0,Math.max(PAGE,pub.length))]);
+  own=keep(ok(o));queue=keep(ok(p));reports=ok(rep);saved=keep(fv);flagged=keep(await some([...new Set(reports.map(r=>r.listing_id))]));failed=false}catch(e){console.error(e);failed=true}
+ loading=false;$('list').removeAttribute('aria-busy');$('mas').disabled=false;draw()}
 function rows(){
- if(tab==='mine')return own;if(tab==='review')return [...queue,...reported()];
- if(tab==='favs')return pub.filter(a=>fav.includes(a.id));
- const words=norm($('q').value).split(/\s+/).filter(Boolean),z=$('zone').value,s=$('sort').value;
- const r=pub.filter(a=>(!kind||a.kind===kind)&&(!cat||a.cat===cat)&&(!z||a.place===z)&&(h=>words.every(w=>h.includes(w)))(norm([a.title,a.descr,a.who,a.zones||'',cats[a.cat][0]].join(' '))));
- return s==='new'?r:r.sort((a,b)=>a.price==null?1:b.price==null?-1:s==='low'?a.price-b.price:b.price-a.price);
-}
+ if(tab==='mine')return own;if(tab==='review')return [...queue,...flagged];
+ if(tab==='favs')return saved.filter(a=>fav.includes(a.id));
+ return pub}
 const state=a=>tab==='review'&&a.status==='approved'?'Reportado':a.sold?'Vendido':a.status==='pending'?'En revisión':a.status==='rejected'?'Rechazado':tab==='mine'?'Publicado':'';
 function empty(filtered){
  const [h,p,b]=!db?['Falta conectar la base de datos','Completa el archivo config.js con los datos de Supabase.','']:loading?['Cargando anuncios…','','']:failed?['No pudimos cargar los anuncios','Revisa tu internet y prueba otra vez.','<button class="go" data-reload>Reintentar</button>']:
@@ -286,19 +300,20 @@ function draw(){
  const r=failed?[]:rows(),home=tab==='home';
  $('pitch').hidden=!home||!!$('q').value.trim();$('tools').hidden=!home;$('ttl').hidden=home;$('ttl').textContent={mine:'Mis anuncios',favs:'Anuncios guardados',review:'Anuncios por revisar'}[tab]||'';
  for(const t of['favs','mine','review'])tab===t?$(t).setAttribute('aria-current','page'):$(t).removeAttribute('aria-current');
- $('mine').hidden=!user;$('review').hidden=!admin;$('review').lastElementChild.textContent=queue.length+reported().length?`Revisión (${queue.length+reported().length})`:'Revisión';$('acc').lastElementChild.textContent=user?'Salir':'Entrar';
- $('count').textContent=r.length?`${r.length} ${r.length===1?'anuncio':'anuncios'}`:'';
+ $('mine').hidden=!user;$('review').hidden=!admin;$('review').lastElementChild.textContent=queue.length+flagged.length?`Revisión (${queue.length+flagged.length})`:'Revisión';$('acc').lastElementChild.textContent=user?'Salir':'Entrar';
+ const n=home?total:r.length;$('mas').hidden=!home||failed||next>=total;$('count').textContent=r.length?`${n} ${n===1?'anuncio':'anuncios'}`:'';
  $('kind').innerHTML=[['','Todo'],['p','Productos'],['s','Servicios']].map(([v,l])=>`<button data-kind="${v}" aria-pressed="${kind===v}">${l}</button>`).join('');
  document.querySelectorAll('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===cat));
  $('what').textContent=cat?cats[cat][0]:'Todos los anuncios';
- $('list').innerHTML=r.map((a,i)=>{const id=esc(a.id),st=state(a),big=home&&!i&&r.length>2&&a.photo;return `<article class="card${big?' first':''}${a.sold||a.status==='rejected'?' gone':''}"><div class="pic">${pic(a)}</div>${st?`<span class="tag">${st}</span>`:''}${home||tab==='favs'?`<button class="fav" data-fav="${id}" aria-pressed="${fav.includes(a.id)}" aria-label="Guardar ${esc(a.title)}">${heart}</button>`:''}<p class="price">${money(a)}</p><h3><button class="open" data-open="${id}"${a.photo?'':` aria-label="${esc(a.title)}"`}>${a.photo?esc(a.title):''}</button></h3><p class="meta">${esc(a.place)} · ${when(a)}</p>${tab==='mine'?`${a.reason?`<p class="why">Motivo: ${esc(a.reason)}</p>`:''}<div class="acts"><button class="txt" data-edit="${id}">Editar</button>${a.status==='approved'?`<button class="txt" data-sold="${id}">${a.sold?'Volver a publicar':'Marcar vendido'}</button>`:''}<button class="txt" data-del="${id}">Eliminar</button></div>`:''}</article>`}).join('')||empty($('q').value||$('zone').value||kind||cat);
+ $('list').innerHTML=r.map((a,i)=>{const id=esc(a.id),st=state(a),big=home&&!i&&r.length>2&&a.photo;return `<article class="card${big?' first':''}${a.sold||a.status==='rejected'?' gone':''}"><div class="pic">${pic(a,big)}</div>${st?`<span class="tag">${st}</span>`:''}${home||tab==='favs'?`<button class="fav" data-fav="${id}" aria-pressed="${fav.includes(a.id)}" aria-label="Guardar ${esc(a.title)}">${heart}</button>`:''}<p class="price">${money(a)}</p><h3><button class="open" data-open="${id}"${a.photo?'':` aria-label="${esc(a.title)}"`}>${a.photo?esc(a.title):''}</button></h3><p class="meta">${esc(a.place)} · ${when(a)}</p>${tab==='mine'?`${a.reason?`<p class="why">Motivo: ${esc(a.reason)}</p>`:''}<div class="acts"><button class="txt" data-edit="${id}">Editar</button>${a.status==='approved'?`<button class="txt" data-sold="${id}">${a.sold?'Volver a publicar':'Marcar vendido'}</button>`:''}<button class="txt" data-del="${id}">Eliminar</button></div>`:''}</article>`}).join('')||empty($('q').value||$('zone').value||kind||cat);
 }
 function toast(m){$('tmsg').textContent=m;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,6000)}
-function open(id){const a=byId(id);if(!a)return;
- const more=pub.filter(b=>b.owner===a.owner&&b.id!==a.id),mod=admin&&(a.status==='pending'||a.status==='approved'),rep=admin?reports.filter(r=>r.listing_id===a.id):[];
- $('body').innerHTML=`<div class="pic">${pic(a)}</div><div class="in"><h2>${esc(a.title)}</h2><p class="price">${money(a)}</p><p class="meta">${a.kind==='s'?'Servicio':'Producto'} · ${cats[a.cat][0]} · ${esc(a.place)} · ${when(a)}</p><p>${esc(a.descr)}</p><p><b>${esc(a.who)}</b>${a.ship?(a.kind==='s'?' · Atiende a domicilio':' · Entrega a domicilio'):''}</p>${a.zones?`<p><b>Zonas que atiende:</b> ${esc(a.zones)}</p>`:''}${a.hours?`<p><b>Horario:</b> ${esc(a.hours)}</p>`:''}${a.sold?'<p class="tip">Este anuncio ya está marcado como vendido.</p>':`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/593${esc(a.tel.slice(1))}?text=${encodeURIComponent(`Hola, vi tu anuncio "${a.title}" en Guabo Vende. ¿Sigue disponible?`)}">Escribir por WhatsApp</a><p class="meta">Número: ${esc(a.tel)}</p>`}${rep.length?`<div class="tip"><b>Reportes</b>${rep.map(r=>`<p>${esc(r.reason)}</p>`).join('')}<button class="txt" data-calm="${esc(a.id)}">Está bien, cerrar reportes</button></div>`:''}${!admin&&a.status==='approved'&&a.owner!==user?.id?`<div><button class="txt" data-report="${esc(a.id)}">Reportar este anuncio</button><form class="mod" id="rf" hidden><label for="rr">¿Qué está mal?</label><textarea id="rr" rows="2" maxlength="300"></textarea><p id="rerr" class="err" role="alert"></p><button class="go">Enviar reporte</button></form></div>`:''}${mod?`<div class="mod"><label for="reason">Motivo, si no lo apruebas <span class="hint">(el vendedor lo verá)</span></label><textarea id="reason" rows="2" maxlength="300"></textarea><div class="acts">${a.status==='pending'?`<button class="go" data-ok="${esc(a.id)}">Aprobar</button>`:''}<button class="go no" data-no="${esc(a.id)}">${a.status==='pending'?'Rechazar':'Retirar del sitio'}</button></div><p id="merr" class="err" role="alert"></p></div>`:''}${more.length?`<div><b>Más de este vendedor</b><br>${more.slice(0,4).map(b=>`<button class="txt" data-open="${esc(b.id)}">${esc(b.title)}</button>`).join('<br>')}</div>`:''}</div>`;
- if(!$('view').open)$('view').showModal();$('view').scrollTop=0}
-async function moderate(id,status){const a=byId(id),reason=$('reason').value.trim();
+function open(id){const a=shown=byId(id);if(!a)return;
+ const mod=admin&&(a.status==='pending'||a.status==='approved'),rep=admin?reports.filter(r=>r.listing_id===a.id):[];
+ $('body').innerHTML=`<div class="pic">${pic(a,true)}</div><div class="in"><h2>${esc(a.title)}</h2><p class="price">${money(a)}</p><p class="meta">${a.kind==='s'?'Servicio':'Producto'} · ${cats[a.cat][0]} · ${esc(a.place)} · ${when(a)}</p><p>${esc(a.descr)}</p><p><b>${esc(a.who)}</b>${a.ship?(a.kind==='s'?' · Atiende a domicilio':' · Entrega a domicilio'):''}</p>${a.zones?`<p><b>Zonas que atiende:</b> ${esc(a.zones)}</p>`:''}${a.hours?`<p><b>Horario:</b> ${esc(a.hours)}</p>`:''}${a.sold?'<p class="tip">Este anuncio ya está marcado como vendido.</p>':`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/593${esc(a.tel.slice(1))}?text=${encodeURIComponent(`Hola, vi tu anuncio "${a.title}" en Guabo Vende. ¿Sigue disponible?`)}">Escribir por WhatsApp</a><p class="meta">Número: ${esc(a.tel)}</p>`}${rep.length?`<div class="tip"><b>Reportes</b>${rep.map(r=>`<p>${esc(r.reason)}</p>`).join('')}<button class="txt" data-calm="${esc(a.id)}">Está bien, cerrar reportes</button></div>`:''}${!admin&&a.status==='approved'&&a.owner!==user?.id?`<div><button class="txt" data-report="${esc(a.id)}">Reportar este anuncio</button><form class="mod" id="rf" hidden><label for="rr">¿Qué está mal?</label><textarea id="rr" rows="2" maxlength="300"></textarea><p id="rerr" class="err" role="alert"></p><button class="go">Enviar reporte</button></form></div>`:''}${mod?`<div class="mod"><label for="reason">Motivo, si no lo apruebas <span class="hint">(el vendedor lo verá)</span></label><textarea id="reason" rows="2" maxlength="300"></textarea><div class="acts">${a.status==='pending'?`<button class="go" data-ok="${esc(a.id)}">Aprobar</button>`:''}<button class="go no" data-no="${esc(a.id)}">${a.status==='pending'?'Rechazar':'Retirar del sitio'}</button></div><p id="merr" class="err" role="alert"></p></div>`:''}<div id="otros"></div></div>`;
+ if(!$('view').open)$('view').showModal();$('view').scrollTop=0;
+ activos().eq('owner',a.owner).neq('id',a.id).order('approved_at',{ascending:false}).limit(4).then(r=>{if(r.error||shown!==a||!r.data.length)return;$('otros').innerHTML=`<b>Más de este vendedor</b><br>${keep(r.data).map(b=>`<button class="txt" data-open="${esc(b.id)}">${esc(b.title)}</button>`).join('<br>')}`})}
+async function moderate(id,status){const a=shown,reason=$('reason').value.trim();
  if(status==='rejected'&&!reason){$('merr').textContent='Escribe el motivo para que el vendedor sepa qué corregir.';$('reason').focus();return}
  // rev: si el vendedor cambió el anuncio mientras lo mirabas, no se aprueba sin verlo de nuevo.
  try{const r=ok(await db.from('listings').update({status,reason:status==='rejected'?reason:null}).eq('id',id).eq('rev',a.rev).select('id'));
@@ -332,18 +347,18 @@ function showPhoto(){$('pbox').hidden=!photo;live()}
 function live(){const d=read(),c=color(d),u=photo?.url||(photo?.path&&src(photo.path)),n=/^\d{1,8}([.,]\d{1,2})?$/.test(d.price)?+d.price.replace(',','.'):null;$('lpic').innerHTML=u?`<img src="${esc(u)}" alt=""><i style="--c:${c}"></i>`:sign(d.title||'Así se verá tu anuncio',c);$('lprice').textContent=money({price:n,price_from:d.kind==='s'&&d.price_from});$('lmeta').textContent=`${cats[d.cat][0]} · ${d.place}`}
 function write(a){if(!db)return;if(!user){after=()=>write();return account('up')}
  $('f').reset();editing=a||null;const d=a||{...get('me',{}),...get('draft',{})};
- names.forEach(n=>{if(d[n]!=null&&d[n]!=='')F[n].value=d[n]});if(d.kind)F.kind.value=d.kind;F.ship.checked=!!d.ship;F.price_from.checked=!!d.price_from;kinds();photo=a?.photo?{path:a.photo}:null;showPhoto();
+ names.forEach(n=>{if(d[n]!=null&&d[n]!=='')F[n].value=d[n]});if(d.kind)F.kind.value=d.kind;F.ship.checked=!!d.ship;F.price_from.checked=!!d.price_from;kinds();job++;$('save').disabled=false;photo=a?.photo?{path:a.photo}:null;showPhoto();
  $('err').textContent='';$('ft').textContent=a?'Editar anuncio':'Publicar anuncio';$('rule').textContent=a?.status==='approved'?'Al guardar, el anuncio sale del sitio hasta que se apruebe de nuevo.':'Tu anuncio aparecerá en el sitio cuando lo aprobemos.';$('save').textContent='Enviar a revisión';$('form').showModal();$('form').scrollTop=0}
 const read=()=>({...Object.fromEntries(names.map(n=>[n,F[n].value.trim()])),kind:F.kind.value,ship:F.ship.checked,price_from:F.price_from.checked});
 $('f').addEventListener('input',()=>{kinds();live();if(!editing)put('draft',read())});
 const phone=t=>{t=t.replace(/\D/g,'');if(t.startsWith('593'))t='0'+t.slice(3).replace(/^0/,'');return /^09\d{8}$/.test(t)?t:''};
-const trash=p=>p&&db.storage.from('fotos').remove([p]).catch(()=>{});
+const trash=p=>p&&db.storage.from('fotos').remove([p,mini(p)]).catch(()=>{});
 $('f').addEventListener('submit',async e=>{e.preventDefault();const d=read(),tel=phone(d.tel),price=d.price===''?null:/^\d{1,8}([.,]\d{1,2})?$/.test(d.price)?+d.price.replace(',','.'):NaN;
  const bad=d.title.length<4?['title','Escribe un título de al menos 4 letras.']:Number.isNaN(price)?['price','Escribe el precio solo con números, por ejemplo 25.50.']:!d.descr?['descr','Agrega una descripción corta.']:!d.who?['who','Escribe tu nombre o el de tu negocio.']:!tel?['tel','Escribe un celular de 10 dígitos que empiece con 09.']:null;
  if(bad){$('err').textContent=bad[1];F[bad[0]].focus();return}
  const old=editing;let fresh=null;$('save').disabled=true;$('err').textContent='';
  try{let path=photo?.path||null;
-  if(photo?.blob){const p=`${user.id}/${crypto.randomUUID()}.jpg`;ok(await db.storage.from('fotos').upload(p,photo.blob,{contentType:'image/jpeg'}));path=fresh=p}
+  if(photo?.blob){const t=photo.blob.type,p=fresh=`${user.id}/${crypto.randomUUID()}.${t==='image/webp'?'webp':'jpg'}`,o={contentType:t,cacheControl:'31536000'};(await Promise.all([db.storage.from('fotos').upload(p,photo.blob,o),db.storage.from('fotos').upload(mini(p),photo.mini,o)])).forEach(ok);path=p}
   const s=d.kind==='s',row={...d,tel,price,photo:path,zones:s&&d.zones||null,hours:s&&d.hours||null,price_from:s&&price!=null&&d.price_from};
   const r=ok(await (old?db.from('listings').update(row).eq('id',old.id):db.from('listings').insert(row)).select('id'));
   if(!r.length)throw Error('sin filas');
@@ -351,7 +366,16 @@ $('f').addEventListener('submit',async e=>{e.preventDefault();const d=read(),tel
   put('me',{who:d.who,tel,place:d.place});if(!old)drop('draft');
   $('form').close();tab='mine';await load();scrollTo(0,0);toast('Anuncio enviado a revisión')
  }catch(x){console.error(x);trash(fresh);$('err').textContent=problem(x)}finally{$('save').disabled=false}});
-$('photo').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;const u=URL.createObjectURL(file);try{const i=new Image;i.src=u;await i.decode();const k=Math.min(1,1000/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.75));photo={blob,url:URL.createObjectURL(blob)};$('err').textContent='';showPhoto()}catch{$('err').textContent='No pudimos leer esa foto. Prueba con una imagen JPG o PNG.'}URL.revokeObjectURL(u);e.target.value=''});
+// Foto de hasta 1000 px y miniatura de 400 px en su lado corto, en WebP. Si el navegador no puede crear WebP (iPhone), lo hace webp/codificar.js; si eso falla, JPEG.
+const shrink=(i,k)=>{const c=document.createElement('canvas');k=Math.min(1,k);c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);return c};
+async function pack(cs){const as=t=>Promise.all(cs.map(c=>new Promise(r=>c.toBlob(r,t,.75)))),w=await as('image/webp');
+ if(w.every(b=>b?.type==='image/webp'))return w;
+ try{const {webp}=await import('./webp/codificar.js');return [await webp(cs[0]),await webp(cs[1])]}catch(e){console.error(e);const j=await as('image/jpeg');if(!j.every(Boolean))throw e;return j}}
+$('photo').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;const t=++job,u=URL.createObjectURL(file),b=$('save'),l=b.textContent;b.disabled=true;b.textContent='Preparando la foto…';
+ try{const i=new Image;i.src=u;await i.decode();const big=shrink(i,1000/Math.max(i.width,i.height)),[blob,small]=await pack([big,shrink(big,400/Math.min(big.width,big.height))]);
+  if(t===job){photo={blob,mini:small,url:URL.createObjectURL(blob)};$('err').textContent='';showPhoto()}}
+ catch{if(t===job)$('err').textContent='No pudimos leer esa foto. Prueba con una imagen JPG o PNG.'}
+ URL.revokeObjectURL(u);if(t===job){b.disabled=false;b.textContent=l;e.target.value=''}});
 $('nophoto').onclick=()=>{photo=null;showPhoto()};
 async function change(p,msg){try{ok(await p);await load();toast(msg)}catch(e){console.error(e);toast(problem(e))}}
 function go(t){tab=t;scrollTo(0,0);draw();if(db)load()}
@@ -359,10 +383,10 @@ function reset(){$('q').value='';$('zone').value='';kind=cat='';go('home')}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.id==='view')e.target.close();return}const d=b.dataset;
  if('close' in d)b.closest('dialog').close();
  else if(d.open)open(d.open);else if(d.report)report(d.report);else if(d.calm){$('view').close();change(db.from('reports').delete().eq('listing_id',d.calm),'Reportes cerrados')}else if('priv' in d)$('priv').showModal();else if(d.ok)moderate(d.ok,'approved');else if(d.no)moderate(d.no,'rejected');
- else if(d.fav){fav=fav.includes(d.fav)?fav.filter(x=>x!==d.fav):[...fav,d.fav];put('fav',fav);if(tab==='favs')draw();else b.setAttribute('aria-pressed',fav.includes(d.fav))}
- else if('kind' in d){kind=d.kind;draw();document.querySelector(`[data-kind="${kind}"]`).focus()}
- else if('cat' in d){cat=cat===d.cat?'':d.cat;tab='home';draw();const m=$('main');if(m.getBoundingClientRect().top>innerHeight*.6)m.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
- else if('reset' in d)reset();else if('home' in d)go('home');else if('new' in d)write();else if('reload' in d)load();
+ else if(d.fav){fav=fav.includes(d.fav)?fav.filter(x=>x!==d.fav):[...fav,d.fav];put('fav',fav);if(fav.includes(d.fav))saved=[byId(d.fav),...saved.filter(a=>a.id!==d.fav)];if(tab==='favs')draw();else b.setAttribute('aria-pressed',fav.includes(d.fav))}
+ else if('kind' in d){kind=d.kind;list();draw();document.querySelector(`[data-kind="${kind}"]`).focus()}
+ else if('cat' in d){cat=cat===d.cat?'':d.cat;tab='home';list();draw();const m=$('main');if(m.getBoundingClientRect().top>innerHeight*.6)m.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+ else if('reset' in d)reset();else if('home' in d)go('home');else if('more' in d)list(true);else if('new' in d)write();else if('reload' in d)load();
  else if(d.edit)write(byId(d.edit));
  else if(d.sold)change(db.from('listings').update({sold:!byId(d.sold).sold}).eq('id',d.sold),'Anuncio actualizado');
  else if(d.del){if(b.dataset.sure){const p=byId(d.del).photo;change(db.from('listings').delete().eq('id',d.del).then(r=>{if(!r.error)trash(p);return r}),'Anuncio eliminado')}else{b.dataset.sure=1;b.textContent='Confirmar: eliminar'}}});
@@ -374,7 +398,8 @@ $('place').innerHTML=zones.map(z=>`<option>${z}</option>`).join('');
 $('cat').innerHTML=Object.entries(cats).map(([k,[l]])=>`<option value="${k}">${l}</option>`).join('');
 $('links2').innerHTML=Object.entries(cats).slice(0,9).map(([k,[l]])=>`<button data-cat="${k}" aria-pressed="false">${l}</button>`).join('');
 $('cats').innerHTML=Object.entries(cats).map(([k,[l,c,h,m]],i)=>`<button class="cinta" data-cat="${k}" aria-pressed="false" style="--c:${c};--h:${h}%;--hm:${m}%;--i:${i}">${l}</button>`).join('');
-const find=()=>{if(tab!=='home')tab='home';draw()};$('q').oninput=$('zone').onchange=find;$('sort').onchange=draw;
+let wait;const find=()=>{clearTimeout(wait);tab='home';list();draw()};$('q').oninput=()=>{clearTimeout(wait);wait=setTimeout(find,250)};$('zone').onchange=$('sort').onchange=find;
+document.addEventListener('error',e=>{const f=e.target.dataset?.full;if(f){delete e.target.dataset.full;e.target.src=f}},true);
 $('sf').onsubmit=e=>{e.preventDefault();find();$('main').scrollIntoView();$('q').blur()};
 draw();
 if(db){db.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY')setTimeout(()=>account('set'));if(ev==='SIGNED_OUT'&&user)setTimeout(()=>session(null));if((ev==='SIGNED_IN'||ev==='PASSWORD_RECOVERY')&&!user&&!$('auth').open)setTimeout(()=>session(s))});db.auth.getSession().then(({data})=>session(data.session))}else load();
