@@ -93,7 +93,8 @@ h1{font-size:clamp(33px,3.9vw,54px)}
 .pic img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
 .first .pic img{position:absolute;inset:0}
 .pic img+i{position:absolute;top:0;left:14px;width:20px;height:54px;background:var(--c);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 9px),0 100%)}
-.card:hover .pic img{transform:scale(1.03)}
+.pic img.entera,#body>.pic img,.live .pic img.entera{object-fit:contain}
+.card:hover .pic img:not(.entera){transform:scale(1.03)}
 .cartel{position:absolute;inset:0;container-type:inline-size;background:var(--c);color:#0a1f17;display:flex;align-items:flex-end}
 .cartel b{display:block;padding:7cqw;font-stretch:75%;font-weight:800;font-size:calc(var(--s)*1cqw);line-height:.92;letter-spacing:-.02em;overflow-wrap:anywhere;text-wrap:balance}
 .price{font-stretch:75%;font-weight:800;font-size:28px;line-height:1.1;margin-top:12px;letter-spacing:-.01em}
@@ -488,6 +489,8 @@ $('cat').innerHTML=Object.entries(cats).map(([k,[l]])=>`<option value="${k}">${l
 $('links2').innerHTML=Object.entries(cats).slice(0,-1).map(([k,[l]])=>`<button data-cat="${k}" aria-pressed="false">${l}</button>`).join('');
 $('cats').innerHTML=Object.entries(cats).map(([k,[l,c,h,m]],i)=>`<button class="cinta" data-cat="${k}" aria-pressed="false" style="--c:${c};--h:${h}%;--hm:${m}%;--i:${i}">${l}</button>`).join('');
 let wait;const find=()=>{clearTimeout(wait);nav('home');list();draw()};$('q').oninput=()=>{clearTimeout(wait);wait=setTimeout(find,250)};$('zone').onchange=$('sort').onchange=find;
+// Un afiche ancho o muy alto se muestra entero; una foto normal llena el cuadro.
+document.addEventListener('load',e=>{const i=e.target;if(i.matches?.('.pic img')){const k=i.naturalWidth/i.naturalHeight;i.classList.toggle('entera',k>1.4||k<.7)}},true);
 document.addEventListener('error',e=>{const f=e.target.dataset?.full;if(f){delete e.target.dataset.full;e.target.src=f}},true);
 $('sf').onsubmit=e=>{e.preventDefault();find();$('main').scrollIntoView();$('q').blur()};
 if(route()){tab='shop';slug=route()}
