@@ -153,7 +153,7 @@ label,legend{font-weight:600}
 dialog input:not([type=radio],[type=checkbox]),dialog select,dialog textarea,.mod textarea{display:block;width:100%;min-height:50px;margin-top:6px;border:1px solid var(--field);border-radius:10px;background:var(--bg);padding:11px 13px;font-weight:400}
 .mod textarea{margin-bottom:12px}
 fieldset{border:0;padding:0;margin:0;display:flex;gap:4px 24px;flex-wrap:wrap}legend{padding:0}
-.ck{display:flex;align-items:center;gap:10px;min-height:44px}.ck input{width:21px;height:21px;accent-color:var(--act)}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px}.ck input{flex:none;width:21px;height:21px;accent-color:var(--act)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px}
 .hint{font-weight:400;font-size:15px;color:var(--soft)}
 #err,.err{color:var(--red);font-weight:600}#err:empty,.err:empty{display:none}
@@ -165,7 +165,7 @@ fieldset{border:0;padding:0;margin:0;display:flex;gap:4px 24px;flex-wrap:wrap}le
 footer{background:var(--leaf);color:#fff}
 footer .w{padding-block:clamp(36px,5vw,64px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px clamp(24px,4vw,64px)}
 footer h2{font-size:clamp(26px,3vw,38px);max-width:14ch}
-footer p{max-width:60ch;font-size:17px}footer p+p{margin-top:12px}
+footer p{max-width:60ch;font-size:17px}footer p+p{margin-top:12px}.legal{display:flex;flex-wrap:wrap;gap:0 24px}.legal a{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:700;text-underline-offset:4px}footer :focus-visible{outline-color:#fff}.ck a,#priv a{color:inherit}
 [hidden]{display:none!important}
 
 @media(max-width:860px){
@@ -222,7 +222,7 @@ footer p{max-width:60ch;font-size:17px}footer p+p{margin-top:12px}
  <div id="list"></div>
  <div class="mas"><button class="go" id="mas" data-more hidden>Ver más anuncios</button></div>
 </main>
-<footer><div class="w"><h2>Trata directo y compra con cuidado</h2><div><p>El precio y la entrega se acuerdan por WhatsApp. Encuéntrate en un lugar público y revisa el producto antes de pagar.</p><p>Cada anuncio se revisa antes de aparecer, pero eso no garantiza el producto ni el trabajo. Si algo está mal, abre el anuncio y repórtalo.</p><button class="txt" data-priv>Privacidad y reglas</button></div></div></footer>
+<footer><div class="w"><h2>Trata directo y compra con cuidado</h2><div><p>El precio y la entrega se acuerdan por WhatsApp. Encuéntrate en un lugar público y revisa el producto antes de pagar.</p><p>Cada anuncio se revisa antes de aparecer, pero eso no garantiza el producto ni el trabajo. Si algo está mal, abre el anuncio y repórtalo.</p><p class="legal"><a href="/privacidad">Política de privacidad</a><a href="/terminos">Términos y condiciones</a></p></div></div></footer>
 
 <dialog id="view" aria-label="Detalle del anuncio"><button class="x" data-close aria-label="Cerrar">×</button><div id="body"></div></dialog>
 <dialog id="form" aria-labelledby="ft"><button class="x" data-close aria-label="Cerrar">×</button><div class="in"><form id="f" novalidate>
@@ -259,6 +259,7 @@ footer p{max-width:60ch;font-size:17px}footer p+p{margin-top:12px}
  <h2 id="at">Entrar</h2>
  <label id="lmail">Correo<input id="mail" type="email" autocomplete="email"></label>
  <label id="lpass">Contraseña <span class="hint">(mínimo 8 caracteres)</span><input id="pass" type="password" autocomplete="current-password"></label>
+ <label class="ck" id="lacepto" hidden><input type="checkbox" id="acepto"><span>Tengo 18 años o más, acepto los <a href="/terminos" target="_blank">términos y condiciones</a> y leí la <a href="/privacidad" target="_blank">política de privacidad</a>.</span></label>
  <p id="aerr" class="err" role="alert"></p>
  <button class="go" id="ago">Entrar</button>
  <div class="links"><button type="button" class="txt" id="tosign">Crear una cuenta</button><button type="button" class="txt" id="tolost">Olvidé mi contraseña</button><button type="button" class="txt" id="toin">Ya tengo cuenta</button></div>
@@ -268,10 +269,11 @@ footer p{max-width:60ch;font-size:17px}footer p+p{margin-top:12px}
 <p><b>Qué es público.</b> Todo el contenido de un anuncio o de un negocio aprobado. Tu correo no se muestra.</p>
 <p><b>Qué contamos.</b> Cuántas veces se abre un anuncio y se toca su botón de WhatsApp. No guardamos quién lo hizo.</p>
 <p><b>Verificado.</b> Quien administra el sitio conoce ese negocio. No garantiza sus productos ni sus servicios.</p>
-<p><b>Cómo borrar tus datos.</b> Al eliminar un anuncio en "Mis anuncios" también se borra su foto. Para borrar tu cuenta, pídelo a quien administra el sitio.</p>
+<p><b>Cómo borrar tus datos.</b> Al eliminar un anuncio en "Mis anuncios" también se borra su foto. Para borrar tu cuenta, escribe al correo que aparece en la política de privacidad.</p>
 <p><b>Qué no se permite.</b> Comida, bebidas, mariscos, armas, drogas, medicinas con receta, animales silvestres, documentos, artículos robados o falsificados, contenido sexual y anuncios engañosos.</p>
 <p><b>Productos agro.</b> Plantas, semillas, insumos, herramientas de campo y cosechas.</p>
-<p><b>Trato directo.</b> El sitio no cobra, no entrega ni garantiza lo que se ofrece.</p></div></dialog>
+<p><b>Trato directo.</b> El sitio no cobra, no entrega ni garantiza lo que se ofrece.</p>
+<p>Este es un resumen. Lee la <a href="/privacidad" target="_blank">política de privacidad</a> y los <a href="/terminos" target="_blank">términos y condiciones</a> completos.</p></div></dialog>
 <div id="toast" class="toast" role="status" hidden><span id="tmsg"></span></div>
 
 <script src="/config.js"></script>
@@ -407,18 +409,21 @@ function report(id){if(!user){$('view').close();after=()=>{open(id);report(id)};
   const {error}=await db.from('reports').insert({listing_id:id,reason});if(error&&error.code!=='23505'){$('rerr').textContent=problem(error);return}
   $('view').close();toast(error?'Ya habías reportado este anuncio':'Gracias, revisaremos el anuncio')}}
 // Cuenta
+// Fecha de los términos que acepta quien crea su cuenta. Cámbiala junto con terminos.html.
+const TERMINOS='2026-12-22';
 const texts={in:['Entrar','Entrar'],up:['Crear cuenta','Crear cuenta'],lost:['Recuperar contraseña','Enviar enlace'],set:['Nueva contraseña','Guardar contraseña']};
 function account(m){mode=m;$('at').textContent=texts[m][0];$('ago').textContent=texts[m][1];$('aerr').textContent='';$('pass').value='';
- $('lmail').hidden=m==='set';$('lpass').hidden=m==='lost';$('pass').autocomplete=m==='in'?'current-password':'new-password';$('tosign').hidden=m!=='in';$('tolost').hidden=m!=='in';$('toin').hidden=m==='in'||m==='set';
+ $('lacepto').hidden=m!=='up';$('acepto').checked=false;$('lmail').hidden=m==='set';$('lpass').hidden=m==='lost';$('pass').autocomplete=m==='in'?'current-password':'new-password';$('tosign').hidden=m!=='in';$('tolost').hidden=m!=='in';$('toin').hidden=m==='in'||m==='set';
  if(!$('auth').open)$('auth').showModal()}
 $('af').addEventListener('submit',async e=>{e.preventDefault();const email=$('mail').value.trim(),password=$('pass').value,b=$('ago');
  if(mode!=='set'&&!/^\S+@\S+\.\S+$/.test(email)){$('aerr').textContent='Escribe un correo válido.';return}
  if(mode!=='lost'&&password.length<8){$('aerr').textContent='La contraseña debe tener al menos 8 caracteres.';return}
+ if(mode==='up'&&!$('acepto').checked){$('aerr').textContent='Para crear la cuenta, marca que tienes 18 años o más y aceptas los términos.';$('acepto').focus();return}
  b.disabled=true;$('aerr').textContent='';const back=location.origin+'/';
  try{
   if(mode==='lost'){ok(await db.auth.resetPasswordForEmail(email,{redirectTo:back}));$('aerr').textContent='Si ese correo tiene cuenta, recibirás un enlace para cambiar la contraseña.';return}
   if(mode==='set'){ok(await db.auth.updateUser({password}));$('auth').close();toast('Contraseña guardada');return}
-  const d=ok(mode==='up'?await db.auth.signUp({email,password,options:{emailRedirectTo:back}}):await db.auth.signInWithPassword({email,password}));
+  const d=ok(mode==='up'?await db.auth.signUp({email,password,options:{emailRedirectTo:back,data:{terminos:TERMINOS}}}):await db.auth.signInWithPassword({email,password}));
   if(!d.session){$('aerr').textContent='Te enviamos un correo. Abre el enlace para activar tu cuenta.';return}
   const next=after;after=null;$('auth').close();await session(d.session);next?.()
  }catch(x){console.error(x);$('aerr').textContent=problem(x)}finally{b.disabled=false}});
