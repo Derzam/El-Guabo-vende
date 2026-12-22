@@ -29,6 +29,7 @@ create table public.listings (
   rev integer not null default 1,
   created_at timestamptz not null default now(),
   approved_at timestamptz,
+  top_until timestamptz,                          -- destacado hasta
   -- Texto sin tildes ni mayúsculas para buscar. Las etiquetas son las de "cats" en index.html.
   buscar text generated always as (
     lower(regexp_replace(normalize(
@@ -97,8 +98,9 @@ begin
       raise exception 'LIMITE_PENDIENTES';
     end if;
     new.status := 'pending'; new.reason := null; new.sold := false;
-    new.rev := 1; new.created_at := now(); new.approved_at := null;
+    new.rev := 1; new.created_at := now(); new.approved_at := null; new.top_until := null;
   else
+    if not admin then new.top_until := old.top_until; end if;
     new.id := old.id; new.owner := old.owner; new.created_at := old.created_at;
     new.approved_at := old.approved_at; new.rev := old.rev + 1;
     -- Un negocio aprobado cambia el precio de sus anuncios publicados sin pasar por revisión.
@@ -286,6 +288,28 @@ language sql stable security invoker set search_path = '' as $$
 $$;
 revoke execute on function public.my_stats() from public, anon;
 grant execute on function public.my_stats() to authenticated;
+
+-- Destacados: solo los pone o los quita el administrador, y vencen solos.
+-- El tiempo nuevo se suma al que queda. Con 0 días se quita. Devuelve hasta cuándo queda destacado.
+create function public.feature_listing(p_id uuid, p_days integer) returns timestamptz
+language plpgsql security definer set search_path = '' as $$
+declare hasta timestamptz;
+begin
+  if not public.is_admin() then raise exception 'SOLO_ADMIN' using errcode = '42501'; end if;
+  if p_days is null or p_days not between 0 and 90 then raise exception 'DIAS_NO_VALIDOS'; end if;
+  update public.listings set top_until = case when p_days > 0 then greatest(top_until, now()) + make_interval(days => p_days) end
+    where id = p_id and status = 'approved' and not sold returning top_until into hasta;
+  if not found then raise exception 'NO_PUBLICADO'; end if;
+  return hasta;
+end $$;
+revoke execute on function public.feature_listing(uuid, integer) from public, anon;
+grant execute on function public.feature_listing(uuid, integer) to authenticated;
+
+-- Campo calculado: la API lo usa para ordenar, así un destacado vencido vuelve solo a su lugar.
+create function public.destacado(l public.listings) returns boolean
+language sql stable set search_path = '' as $$ select coalesce(l.top_until > now(), false) $$;
+revoke execute on function public.destacado(public.listings) from public;
+grant execute on function public.destacado(public.listings) to anon, authenticated;
 
 -- Fotos: cada vendedor sube a su carpeta. Una foto en uso no se puede cambiar ni borrar,
 -- para que nadie la reemplace después de la aprobación.

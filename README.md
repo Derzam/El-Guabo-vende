@@ -28,6 +28,12 @@ Clasificados de productos y servicios para El Guabo, Ecuador. Los vendedores pub
 - El administrador pone o quita "Verificado" desde la página del negocio. Se conserva cuando el negocio cambia sus datos y se pierde si se retira.
 - `listing_stats` guarda totales por anuncio y día. Cada navegador suma una visita y un toque de WhatsApp por anuncio y día; no cuentan el dueño ni el administrador. Es una medida aproximada: no sirve para cobrar por visita.
 
+## Destacados
+- Al abrir un anuncio publicado, el administrador puede destacarlo por 7, 14 o 30 días. El tiempo se suma al que queda y vence solo (`listings.top_until`).
+- Los destacados salen primero en la portada, las categorías y la búsqueda. Si alguien ordena por precio, manda el precio.
+- Si el vendedor edita el anuncio y vuelve a revisión, el tiempo sigue corriendo.
+- El sitio no cobra: el pago, si lo hay, se acuerda aparte.
+
 ## Enlaces compartidos
 `/negocio/...` y `/anuncio/...` pasan por `api/pagina.js`, según `rewrites` en `vercel.json`. Si Supabase no responde, la función entrega la página normal. Otro hosting necesita un equivalente. WhatsApp guarda la vista previa por un tiempo, así que un cambio de foto puede tardar en verse.
 
