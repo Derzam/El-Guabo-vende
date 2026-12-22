@@ -10,6 +10,7 @@ Clasificados de productos y servicios para El Guabo, Ecuador. Los vendedores pub
 - `base-de-datos/2026-12-22-fotos-livianas.sql`: actualiza copias creadas antes de esa fecha. Ya está aplicado en `guabo-vende`.
 - `base-de-datos/2026-12-22-sin-comida.sql`: quita la categoría de comida. También aplicado.
 - `base-de-datos/2026-12-22-negocios.sql`: agrega las páginas de negocios. También aplicado.
+- `base-de-datos/2026-12-22-productos-agro.sql`: quita los mariscos del buscador. También aplicado.
 - `base-de-datos/hacer-admin.sql`: da acceso al panel de revisión.
 
 ## Negocios
@@ -41,6 +42,7 @@ Cada cambio en `main` actualiza el sitio. Después del primer despliegue, escrib
 Sin un servicio SMTP propio, Supabase solo envía correos a los miembros de tu equipo. Para una prueba, desactiva "Confirm email" en Authentication. Antes de abrir al público, configura SMTP y vuelve a activarlo: sin eso no funciona "Olvidé mi contraseña".
 
 ## Reglas
+- No se acepta comida, bebidas ni mariscos. Lo decide quien revisa: el sitio no lo bloquea solo.
 - Todo anuncio nuevo o editado queda pendiente hasta que se aprueba.
 - Marcar como vendido no requiere aprobación.
 - Cada vendedor puede tener hasta 10 anuncios en revisión; un negocio aprobado, hasta 40.

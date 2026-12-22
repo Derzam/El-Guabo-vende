@@ -32,7 +32,7 @@ create table public.listings (
   buscar text generated always as (
     lower(regexp_replace(normalize(
       title || ' ' || descr || ' ' || who || ' ' || coalesce(zones, '') || ' ' ||
-      case cat when 'comida' then 'Comida' when 'agro' then 'Agro y mariscos' when 'hogar' then 'Hogar'
+      case cat when 'agro' then 'Productos agro' when 'hogar' then 'Hogar'
         when 'ropa' then 'Ropa y calzado' when 'tecno' then 'Celulares y tecnología' when 'moto' then 'Vehículos y repuestos'
         when 'arreglo' then 'Arreglos y oficios' when 'belleza' then 'Belleza y salud' when 'flete' then 'Transporte y fletes'
         else 'Otros' end, NFD), '[\u0300-\u036f]', '', 'g'))

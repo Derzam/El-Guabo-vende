@@ -228,7 +228,7 @@ footer p{max-width:60ch;font-size:17px}footer p+p{margin-top:12px}
  <label>Parroquia<select id="place" name="place"></select></label>
  <div class="two"><label id="lzones">Zonas que atiendes<input id="zones" name="zones" maxlength="120" placeholder="Ej.: El Guabo y Barbones"></label><label id="lhours">Horario<input id="hours" name="hours" maxlength="120" placeholder="Ej.: lunes a sábado, 08:00 a 17:00"></label></div>
  <label class="ck"><input type="checkbox" id="ship" name="ship">Hago entregas a domicilio</label>
- <p class="tip"><span id="rule"></span> Tu nombre y tu número serán públicos. <button type="button" class="txt" data-priv>Privacidad y reglas</button></p>
+ <p class="tip"><span id="rule"></span> Tu nombre y tu número serán públicos. No se aceptan comida, bebidas ni mariscos. <button type="button" class="txt" data-priv>Privacidad y reglas</button></p>
  <p id="err" role="alert"></p>
  <button class="go" id="save">Publicar anuncio</button>
 </form></div></dialog>
@@ -256,7 +256,8 @@ footer p{max-width:60ch;font-size:17px}footer p+p{margin-top:12px}
 <p><b>Qué guardamos.</b> Tu correo, para tu cuenta, y lo que escribes en tus anuncios: nombre, WhatsApp, parroquia, texto y foto. Si creas la página de tu negocio, también su nombre, logo, dirección y horario.</p>
 <p><b>Qué es público.</b> Todo el contenido de un anuncio o de un negocio aprobado. Tu correo no se muestra.</p>
 <p><b>Cómo borrar tus datos.</b> Al eliminar un anuncio en "Mis anuncios" también se borra su foto. Para borrar tu cuenta, pídelo a quien administra el sitio.</p>
-<p><b>Qué no se permite.</b> Armas, drogas, medicinas con receta, animales silvestres, documentos, artículos robados o falsificados, contenido sexual y anuncios engañosos.</p>
+<p><b>Qué no se permite.</b> Comida, bebidas, mariscos, armas, drogas, medicinas con receta, animales silvestres, documentos, artículos robados o falsificados, contenido sexual y anuncios engañosos.</p>
+<p><b>Productos agro.</b> Plantas, semillas, insumos, herramientas de campo y cosechas.</p>
 <p><b>Trato directo.</b> El sitio no cobra, no entrega ni garantiza lo que se ofrece.</p></div></dialog>
 <div id="toast" class="toast" role="status" hidden><span id="tmsg"></span></div>
 
@@ -267,7 +268,7 @@ footer p{max-width:60ch;font-size:17px}footer p+p{margin-top:12px}
 const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const zones=['El Guabo','Barbones','La Iberia','Tendales','Río Bonito'];
 // Una cinta de color por categoría, como las que marcan la edad de los racimos de banano. [nombre, color, largo %, largo en celular %]
-const cats={agro:['Agro y mariscos','#ffd000',94,97],hogar:['Hogar','#7ddc8b',58,70],ropa:['Ropa y calzado','#ff9ec4',84,92],tecno:['Celulares y tecnología','#6f97ff',97,100],moto:['Vehículos y repuestos','#e6dfc8',88,100],arreglo:['Arreglos y oficios','#ff9a1f',76,94],belleza:['Belleza y salud','#c0a6ff',90,86],flete:['Transporte y fletes','#5cc8f0',80,96],otros:['Otros','#ff6a3d',62,72]};
+const cats={agro:['Productos agro','#ffd000',94,97],hogar:['Hogar','#7ddc8b',58,70],ropa:['Ropa y calzado','#ff9ec4',84,92],tecno:['Celulares y tecnología','#6f97ff',97,100],moto:['Vehículos y repuestos','#e6dfc8',88,100],arreglo:['Arreglos y oficios','#ff9a1f',76,94],belleza:['Belleza y salud','#c0a6ff',90,86],flete:['Transporte y fletes','#5cc8f0',80,96],otros:['Otros','#ff6a3d',62,72]};
 
 const C=window.CONFIG||{},db=C.url&&C.key?supabase.createClient(C.url,C.key):null;
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('gv-'+k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem('gv-'+k,JSON.stringify(v))}catch{}},drop=k=>{try{localStorage.removeItem('gv-'+k)}catch{}};
