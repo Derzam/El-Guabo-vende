@@ -9,7 +9,15 @@ Clasificados de productos y servicios para El Guabo, Ecuador. Los vendedores pub
 - `base-de-datos/esquema.sql`: tablas, permisos y reglas de aprobación. Ya está aplicado en el proyecto `guabo-vende`.
 - `base-de-datos/2026-12-22-fotos-livianas.sql`: actualiza copias creadas antes de esa fecha. Ya está aplicado en `guabo-vende`.
 - `base-de-datos/2026-12-22-sin-comida.sql`: quita la categoría de comida. También aplicado.
+- `base-de-datos/2026-12-22-negocios.sql`: agrega las páginas de negocios. También aplicado.
 - `base-de-datos/hacer-admin.sql`: da acceso al panel de revisión.
+
+## Negocios
+- Cada cuenta puede tener un negocio, con su página en `/negocio/nombre`. Muestra todos los anuncios de esa cuenta.
+- El administrador aprueba el negocio y cada cambio de sus datos. Mientras tanto sigue visible la versión anterior (`shops`); lo enviado espera en `shop_requests`.
+- La dirección no cambia aunque cambie el nombre.
+- Un negocio aprobado cambia precios y marca productos como agotados sin revisión. Lo demás sí se revisa.
+- La ruta `/negocio/...` depende de `rewrites` en `vercel.json`. En otro hosting hay que configurar lo mismo.
 
 ## Fotos y carga de anuncios
 - Cada foto se reduce en el teléfono de quien publica y se guarda en WebP, junto con una miniatura (`-m.webp`) para la lista.
@@ -35,7 +43,7 @@ Sin un servicio SMTP propio, Supabase solo envía correos a los miembros de tu e
 ## Reglas
 - Todo anuncio nuevo o editado queda pendiente hasta que se aprueba.
 - Marcar como vendido no requiere aprobación.
-- Cada vendedor puede tener hasta 10 anuncios nuevos en revisión.
+- Cada vendedor puede tener hasta 10 anuncios en revisión; un negocio aprobado, hasta 40.
 - Los reportes aparecen en "Revisión". Para reportar hace falta una cuenta.
 
 ## Límites conocidos
