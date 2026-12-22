@@ -12,6 +12,7 @@ Clasificados de productos y servicios para El Guabo, Ecuador. Los vendedores pub
 - `base-de-datos/2026-12-22-negocios.sql`: agrega las páginas de negocios. También aplicado.
 - `base-de-datos/2026-12-22-productos-agro.sql`: quita los mariscos del buscador. También aplicado.
 - `base-de-datos/2026-12-22-varias-fotos.sql`: hasta cinco fotos por anuncio. También aplicado.
+- `base-de-datos/2026-12-22-verificado-y-estadisticas.sql`: distintivo y conteo de visitas. También aplicado.
 - `api/pagina.js`: función de Vercel que agrega nombre, precio y foto a los enlaces compartidos.
 - `base-de-datos/hacer-admin.sql`: da acceso al panel de revisión.
 
@@ -21,6 +22,10 @@ Clasificados de productos y servicios para El Guabo, Ecuador. Los vendedores pub
 - La dirección no cambia aunque cambie el nombre.
 - Un negocio aprobado cambia precios y marca productos como agotados sin revisión. Lo demás sí se revisa.
 - `/negocios` los muestra todos.
+
+## Verificado y estadísticas
+- El administrador pone o quita "Verificado" desde la página del negocio. Se conserva cuando el negocio cambia sus datos y se pierde si se retira.
+- `listing_stats` guarda totales por anuncio y día. Cada navegador suma una visita y un toque de WhatsApp por anuncio y día; no cuentan el dueño ni el administrador. Es una medida aproximada: no sirve para cobrar por visita.
 
 ## Enlaces compartidos
 `/negocio/...` y `/anuncio/...` pasan por `api/pagina.js`, según `rewrites` en `vercel.json`. Si Supabase no responde, la función entrega la página normal. Otro hosting necesita un equivalente. WhatsApp guarda la vista previa por un tiempo, así que un cambio de foto puede tardar en verse.
