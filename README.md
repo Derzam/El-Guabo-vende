@@ -35,7 +35,7 @@ Clasificados de productos y servicios para El Guabo, Ecuador. Los vendedores pub
 - El sitio no cobra: el pago, si lo hay, se acuerda aparte.
 
 ## Portada
-- `el-guabo.webp` es la foto de la bienvenida. Para cambiarla, conserva la proporción 3:2 y las letras completas. Las cintas de categorías cuelgan debajo.
+- `el-guabo-*.webp` es la foto de la bienvenida en varios anchos; la de 480 es el fondo difuminado en celular. Para cambiarla, crea todos los anchos, conserva la proporción 3:2 y las letras completas. Las cintas de categorías cuelgan debajo.
 - Las franjas (Destacados, Negocios de aquí, Busca cerca de ti, Vende en tres pasos) solo se ven sin filtros. Una franja sin contenido no aparece.
 - Con menos de 10 anuncios, el espacio libre invita a publicar. Nunca se muestran anuncios de ejemplo.
 
