@@ -38,7 +38,11 @@ nav [aria-current=page]{font-weight:700;box-shadow:inset 0 -3px var(--sun)}
 .find input{flex:1;font-size:17px}.find input::placeholder{color:var(--soft);opacity:1}
 .find select{border-left:1px solid var(--line);margin-right:12px;max-width:170px;color:var(--ink)}
 .find option{background:var(--bg)}
-.links2{display:flex;justify-content:space-between;gap:4px 18px;overflow-x:auto;scrollbar-width:none;white-space:nowrap;font-size:15px}
+.menu{display:flex;gap:18px}.secs{flex:none;display:flex;gap:18px;padding-right:18px;box-shadow:inset -1px 0 var(--line)}
+.secs button{border:0;background:none;min-height:44px;padding:0;font-size:17px;font-weight:700}
+.secs button:hover{text-decoration:underline;text-underline-offset:4px}
+.secs [aria-pressed=true]{box-shadow:inset 0 -3px var(--sun)}
+.links2{flex:1;min-width:0;display:flex;justify-content:space-between;gap:4px 18px;overflow-x:auto;scrollbar-width:none;white-space:nowrap;font-size:15px;font-stretch:88%}
 .links2 button{flex:none;border:0;background:none;min-height:44px;padding:0;color:var(--soft)}
 .links2 button:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
 .links2 [aria-pressed=true]{color:var(--ink);font-weight:700;box-shadow:inset 0 -3px var(--sun)}
@@ -143,7 +147,7 @@ footer p{max-width:60ch;font-size:17px}footer p+p{margin-top:12px}
 
 @media(max-width:860px){
  .hero{grid-template-columns:minmax(0,1fr);gap:0;padding-inline:0;border-top:0}
- .links2{display:none}
+ .links2{display:none}.secs{flex:1;gap:0;padding:0;box-shadow:none}.secs button{flex:1}
  .cats{order:-1;height:216px;gap:5px;overflow-x:auto;overflow-y:hidden;padding-inline:max(16px,3vw);scrollbar-width:none}
  .cinta{flex:1 0 50px;font-size:18px;padding:14px 0 28px;gap:10px;--h:var(--hm)!important}
  .say{padding:22px max(16px,3vw) 30px;gap:16px}
@@ -180,9 +184,9 @@ footer p{max-width:60ch;font-size:17px}footer p+p{margin-top:12px}
  <div class="util"><div class="w"><span>Productos y servicios de El Guabo, El Oro</span><nav aria-label="Principal"><button id="favs"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9a4.200 4.200 0 0 1 8-2 4.200 4.200 0 0 1 8 2c0 6-8 11-8 11z"/></svg><span>Guardados</span></button><button id="mine" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 10h8M8 14h5"/></svg><span>Mis anuncios</span></button><button id="review" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg><span>Revisión</span></button><button id="acc"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg><span>Entrar</span></button><button id="new"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Publicar</span></button></nav></div></div>
  <div class="w top"><button class="brand" id="home">Guabo<br> Vende</button>
  <form class="find" id="sf" role="search"><div class="box"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg><input id="q" type="search" enterkeyhint="search" placeholder="Buscar anuncios" aria-label="Buscar anuncios"><select id="zone" aria-label="Parroquia"></select></div><button class="go">Buscar</button></form></div>
- <div class="w links2" id="links2" role="group" aria-label="Categorías"></div>
+ <div class="w menu"><div class="secs" role="group" aria-label="Secciones"><button data-sec="p" aria-pressed="false">Productos</button><button data-sec="s" aria-pressed="false">Servicios</button></div><div class="links2" id="links2" role="group" aria-label="Categorías"></div></div>
 </header>
-<section id="pitch" aria-label="Categorías"><div class="w hero"><div class="say"><h1>Lo que vende la gente de El Guabo</h1><p>Toca una cinta para ver esa categoría, o publica lo que tú vendes.</p><button class="go pub" data-new>Publicar anuncio</button></div>
+<section id="pitch" aria-label="Categorías"><div class="w hero"><div class="say"><h1>Lo que vende la gente de El Guabo</h1><p>Busca productos y servicios, o publica lo que tú ofreces.</p><button class="go pub" data-new>Publicar anuncio</button></div>
  <div class="cats" id="cats" role="group" aria-label="Filtrar por categoría"></div></div></section>
 <main class="w" id="main">
  <div id="tools" class="bar"><h2 id="what">Todos los anuncios</h2><div class="seg" id="kind" role="group" aria-label="Tipo de anuncio"></div><select id="sort" aria-label="Ordenar"><option value="new">Más recientes</option><option value="low">Menor precio</option><option value="high">Mayor precio</option></select></div>
@@ -235,7 +239,7 @@ footer p{max-width:60ch;font-size:17px}footer p+p{margin-top:12px}
 const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const zones=['El Guabo','Barbones','La Iberia','Tendales','Río Bonito'];
 // Una cinta de color por categoría, como las que marcan la edad de los racimos de banano. [nombre, color, largo %, largo en celular %]
-const cats={comida:['Comida','#ff6a3d',72,78],agro:['Agro y mariscos','#ffd000',94,97],hogar:['Hogar','#7ddc8b',58,70],ropa:['Ropa y calzado','#ff9ec4',84,92],tecno:['Celulares y tecnología','#6f97ff',97,100],moto:['Vehículos y repuestos','#e6dfc8',88,100],arreglo:['Arreglos y oficios','#ff9a1f',76,94],belleza:['Belleza y salud','#c0a6ff',90,86],flete:['Transporte y fletes','#5cc8f0',80,96],otros:['Otros','#9db5aa',62,72]};
+const cats={agro:['Agro y mariscos','#ffd000',94,97],hogar:['Hogar','#7ddc8b',58,70],ropa:['Ropa y calzado','#ff9ec4',84,92],tecno:['Celulares y tecnología','#6f97ff',97,100],moto:['Vehículos y repuestos','#e6dfc8',88,100],arreglo:['Arreglos y oficios','#ff9a1f',76,94],belleza:['Belleza y salud','#c0a6ff',90,86],flete:['Transporte y fletes','#5cc8f0',80,96],otros:['Otros','#ff6a3d',62,72]};
 
 const C=window.CONFIG||{},db=C.url&&C.key?supabase.createClient(C.url,C.key):null;
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('gv-'+k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem('gv-'+k,JSON.stringify(v))}catch{}},drop=k=>{try{localStorage.removeItem('gv-'+k)}catch{}};
@@ -304,7 +308,8 @@ function draw(){
  const n=home?total:r.length;$('mas').hidden=!home||failed||next>=total;$('count').textContent=r.length?`${n} ${n===1?'anuncio':'anuncios'}`:'';
  $('kind').innerHTML=[['','Todo'],['p','Productos'],['s','Servicios']].map(([v,l])=>`<button data-kind="${v}" aria-pressed="${kind===v}">${l}</button>`).join('');
  document.querySelectorAll('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===cat));
- $('what').textContent=cat?cats[cat][0]:'Todos los anuncios';
+ document.querySelectorAll('[data-sec]').forEach(b=>b.setAttribute('aria-pressed',home&&kind===b.dataset.sec));
+ const sec={p:'Productos',s:'Servicios'}[kind];$('what').textContent=cat?cats[cat][0]+(sec?` · ${sec}`:''):sec||'Todos los anuncios';
  $('list').innerHTML=r.map((a,i)=>{const id=esc(a.id),st=state(a),big=home&&!i&&r.length>2&&a.photo;return `<article class="card${big?' first':''}${a.sold||a.status==='rejected'?' gone':''}"><div class="pic">${pic(a,big)}</div>${st?`<span class="tag">${st}</span>`:''}${home||tab==='favs'?`<button class="fav" data-fav="${id}" aria-pressed="${fav.includes(a.id)}" aria-label="Guardar ${esc(a.title)}">${heart}</button>`:''}<p class="price">${money(a)}</p><h3><button class="open" data-open="${id}"${a.photo?'':` aria-label="${esc(a.title)}"`}>${a.photo?esc(a.title):''}</button></h3><p class="meta">${esc(a.place)} · ${when(a)}</p>${tab==='mine'?`${a.reason?`<p class="why">Motivo: ${esc(a.reason)}</p>`:''}<div class="acts"><button class="txt" data-edit="${id}">Editar</button>${a.status==='approved'?`<button class="txt" data-sold="${id}">${a.sold?'Volver a publicar':'Marcar vendido'}</button>`:''}<button class="txt" data-del="${id}">Eliminar</button></div>`:''}</article>`}).join('')||empty($('q').value||$('zone').value||kind||cat);
 }
 function toast(m){$('tmsg').textContent=m;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,6000)}
@@ -347,7 +352,7 @@ function showPhoto(){$('pbox').hidden=!photo;live()}
 function live(){const d=read(),c=color(d),u=photo?.url||(photo?.path&&src(photo.path)),n=/^\d{1,8}([.,]\d{1,2})?$/.test(d.price)?+d.price.replace(',','.'):null;$('lpic').innerHTML=u?`<img src="${esc(u)}" alt=""><i style="--c:${c}"></i>`:sign(d.title||'Así se verá tu anuncio',c);$('lprice').textContent=money({price:n,price_from:d.kind==='s'&&d.price_from});$('lmeta').textContent=`${cats[d.cat][0]} · ${d.place}`}
 function write(a){if(!db)return;if(!user){after=()=>write();return account('up')}
  $('f').reset();editing=a||null;const d=a||{...get('me',{}),...get('draft',{})};
- names.forEach(n=>{if(d[n]!=null&&d[n]!=='')F[n].value=d[n]});if(d.kind)F.kind.value=d.kind;F.ship.checked=!!d.ship;F.price_from.checked=!!d.price_from;kinds();job++;$('save').disabled=false;photo=a?.photo?{path:a.photo}:null;showPhoto();
+ names.forEach(n=>{if(d[n]!=null&&d[n]!=='')F[n].value=d[n]});if(!F.cat.value)F.cat.selectedIndex=0;if(d.kind)F.kind.value=d.kind;F.ship.checked=!!d.ship;F.price_from.checked=!!d.price_from;kinds();job++;$('save').disabled=false;photo=a?.photo?{path:a.photo}:null;showPhoto();
  $('err').textContent='';$('ft').textContent=a?'Editar anuncio':'Publicar anuncio';$('rule').textContent=a?.status==='approved'?'Al guardar, el anuncio sale del sitio hasta que se apruebe de nuevo.':'Tu anuncio aparecerá en el sitio cuando lo aprobemos.';$('save').textContent='Enviar a revisión';$('form').showModal();$('form').scrollTop=0}
 const read=()=>({...Object.fromEntries(names.map(n=>[n,F[n].value.trim()])),kind:F.kind.value,ship:F.ship.checked,price_from:F.price_from.checked});
 $('f').addEventListener('input',()=>{kinds();live();if(!editing)put('draft',read())});
@@ -385,7 +390,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){
  else if(d.open)open(d.open);else if(d.report)report(d.report);else if(d.calm){$('view').close();change(db.from('reports').delete().eq('listing_id',d.calm),'Reportes cerrados')}else if('priv' in d)$('priv').showModal();else if(d.ok)moderate(d.ok,'approved');else if(d.no)moderate(d.no,'rejected');
  else if(d.fav){fav=fav.includes(d.fav)?fav.filter(x=>x!==d.fav):[...fav,d.fav];put('fav',fav);if(fav.includes(d.fav))saved=[byId(d.fav),...saved.filter(a=>a.id!==d.fav)];if(tab==='favs')draw();else b.setAttribute('aria-pressed',fav.includes(d.fav))}
  else if('kind' in d){kind=d.kind;list();draw();document.querySelector(`[data-kind="${kind}"]`).focus()}
- else if('cat' in d){cat=cat===d.cat?'':d.cat;tab='home';list();draw();const m=$('main');if(m.getBoundingClientRect().top>innerHeight*.6)m.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+ else if('cat' in d||d.sec){if(d.sec)kind=tab==='home'&&kind===d.sec?'':d.sec;else cat=cat===d.cat?'':d.cat;tab='home';list();draw();const m=$('main');if(m.getBoundingClientRect().top>innerHeight*.6)m.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
  else if('reset' in d)reset();else if('home' in d)go('home');else if('more' in d)list(true);else if('new' in d)write();else if('reload' in d)load();
  else if(d.edit)write(byId(d.edit));
  else if(d.sold)change(db.from('listings').update({sold:!byId(d.sold).sold}).eq('id',d.sold),'Anuncio actualizado');
@@ -396,7 +401,7 @@ $('tosign').onclick=()=>account('up');$('tolost').onclick=()=>account('lost');$(
 $('zone').innerHTML='<option value="">Todo el cantón</option>'+zones.map(z=>`<option>${z}</option>`).join('');
 $('place').innerHTML=zones.map(z=>`<option>${z}</option>`).join('');
 $('cat').innerHTML=Object.entries(cats).map(([k,[l]])=>`<option value="${k}">${l}</option>`).join('');
-$('links2').innerHTML=Object.entries(cats).slice(0,9).map(([k,[l]])=>`<button data-cat="${k}" aria-pressed="false">${l}</button>`).join('');
+$('links2').innerHTML=Object.entries(cats).slice(0,-1).map(([k,[l]])=>`<button data-cat="${k}" aria-pressed="false">${l}</button>`).join('');
 $('cats').innerHTML=Object.entries(cats).map(([k,[l,c,h,m]],i)=>`<button class="cinta" data-cat="${k}" aria-pressed="false" style="--c:${c};--h:${h}%;--hm:${m}%;--i:${i}">${l}</button>`).join('');
 let wait;const find=()=>{clearTimeout(wait);tab='home';list();draw()};$('q').oninput=()=>{clearTimeout(wait);wait=setTimeout(find,250)};$('zone').onchange=$('sort').onchange=find;
 document.addEventListener('error',e=>{const f=e.target.dataset?.full;if(f){delete e.target.dataset.full;e.target.src=f}},true);

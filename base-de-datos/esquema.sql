@@ -12,7 +12,7 @@ create table public.listings (
   kind text not null check (kind in ('p', 's')),
   title text not null check (char_length(btrim(title)) between 4 and 70),
   price numeric(10, 2) check (price >= 0),
-  cat text not null check (cat in ('comida','agro','hogar','ropa','tecno','moto','arreglo','belleza','flete','otros')),
+  cat text not null check (cat in ('agro','hogar','ropa','tecno','moto','arreglo','belleza','flete','otros')),
   descr text not null check (char_length(btrim(descr)) between 1 and 800),
   who text not null check (char_length(btrim(who)) between 1 and 50),
   tel text not null check (tel ~ '^09[0-9]{8}$'),

@@ -8,6 +8,7 @@ Clasificados de productos y servicios para El Guabo, Ecuador. Los vendedores pub
 - `supabase-2.120.0.js`: biblioteca oficial de Supabase, versión 2.120.0.
 - `base-de-datos/esquema.sql`: tablas, permisos y reglas de aprobación. Ya está aplicado en el proyecto `guabo-vende`.
 - `base-de-datos/2026-12-22-fotos-livianas.sql`: actualiza copias creadas antes de esa fecha. Ya está aplicado en `guabo-vende`.
+- `base-de-datos/2026-12-22-sin-comida.sql`: quita la categoría de comida. También aplicado.
 - `base-de-datos/hacer-admin.sql`: da acceso al panel de revisión.
 
 ## Fotos y carga de anuncios
