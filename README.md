@@ -39,6 +39,18 @@ Clasificados de productos y servicios para El Guabo, Ecuador. Los vendedores pub
 - Las franjas (Destacados, Negocios de aquí, Busca cerca de ti, Vende en tres pasos) solo se ven sin filtros. Una franja sin contenido no aparece.
 - Con menos de 10 anuncios, el espacio libre invita a publicar. Nunca se muestran anuncios de ejemplo.
 
+## Paso a Netlify
+El sitio sigue en Vercel. `netlify.toml` y `netlify/functions/pagina.mjs` ya hacen lo mismo que `vercel.json`: si cambias uno, cambia el otro. En Netlify el plan gratis descuenta 15 créditos por cada publicación de `main`, así que conviene juntar los cambios.
+
+El día del cambio:
+1. En Netlify, importa este repositorio, rama `main`, sin comando de compilación. Prueba la dirección `.netlify.app`.
+2. Conecta el dominio, si ya lo hay.
+3. En Supabase, Authentication > URL Configuration, cambia "Site URL" y agrega la dirección nueva en "Redirect URLs".
+4. Cambia la dirección de `og:image` en `index.html`, y Vercel por Netlify en `privacidad.html` (dos menciones y la fecha).
+5. Deja en Vercel solo una redirección a la dirección nueva, para que sigan sirviendo los enlaces ya compartidos.
+
+Las cuentas, los anuncios y las fotos no se mueven. En una dirección nueva, cada persona debe volver a entrar y pierde sus anuncios guardados, porque eso vive en su navegador.
+
 ## Enlaces compartidos
 `/negocio/...` y `/anuncio/...` pasan por `api/pagina.js`, según `rewrites` en `vercel.json`. Si Supabase no responde, la función entrega la página normal. Otro hosting necesita un equivalente. WhatsApp guarda la vista previa por un tiempo, así que un cambio de foto puede tardar en verse.
 

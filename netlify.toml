@@ -1,0 +1,30 @@
+# Configuración para Netlify. Hace lo mismo que vercel.json; si cambias uno, cambia el otro.
+# Las rutas /negocio/... y /anuncio/... están en netlify/functions/pagina.mjs.
+[build]
+  publish = "."
+
+[functions]
+  directory = "netlify/functions"
+  included_files = ["index.html", "config.js"]
+
+[[redirects]]
+  from = "/privacidad"
+  to = "/privacidad.html"
+  status = 200
+
+[[redirects]]
+  from = "/terminos"
+  to = "/terminos.html"
+  status = 200
+
+[[redirects]]
+  from = "/negocios"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
