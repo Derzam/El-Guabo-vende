@@ -6,6 +6,14 @@
   "outputDirectory": ".",
   "rewrites": [
     {
+      "source": "/privacidad",
+      "destination": "/privacidad.html"
+    },
+    {
+      "source": "/terminos",
+      "destination": "/terminos.html"
+    },
+    {
       "source": "/negocios",
       "destination": "/index.html"
     },

@@ -4,6 +4,7 @@ Clasificados de productos y servicios para El Guabo, Ecuador. Los vendedores pub
 
 ## Archivos
 - `index.html`: el sitio completo.
+- `privacidad.html` y `terminos.html`: textos legales, en `/privacidad` y `/terminos`, con estilos en `legal.css`. Si cambia lo que el sitio guarda o un servicio externo (por ejemplo, el de correo), actualiza la política. Si cambian los términos, cambia su fecha y `TERMINOS` en `index.html`: esa fecha se guarda en cada cuenta nueva.
 - `config.js`: dirección y clave pública de Supabase. Nunca pongas aquí una clave "secret" o "service_role".
 - `supabase-2.120.0.js`: biblioteca oficial de Supabase, versión 2.120.0.
 - `base-de-datos/esquema.sql`: tablas, permisos y reglas de aprobación. Ya está aplicado en el proyecto `guabo-vende`.
@@ -62,3 +63,6 @@ Sin un servicio SMTP propio, Supabase solo envía correos a los miembros de tu e
 ## Límites conocidos
 - El número de WhatsApp no se verifica con un código.
 - Un proyecto gratis de Supabase se pausa tras una semana sin actividad.
+
+## Cerrar una cuenta
+La política de privacidad promete responder en 10 días. En Supabase, borra primero la carpeta de esa cuenta en Storage > fotos (lleva su identificador) y después la cuenta en Authentication > Users: sus anuncios, negocio y reportes se borran solos, pero las fotos no.
