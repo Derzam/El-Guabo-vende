@@ -34,6 +34,11 @@ Clasificados de productos y servicios para El Guabo, Ecuador. Los vendedores pub
 - Si el vendedor edita el anuncio y vuelve a revisión, el tiempo sigue corriendo.
 - El sitio no cobra: el pago, si lo hay, se acuerda aparte.
 
+## Portada
+- `paisaje.svg` es una ilustración propia de una bananera. Las cintas de categorías cuelgan debajo.
+- Las franjas (Destacados, Negocios de aquí, Busca cerca de ti, Vende en tres pasos) solo se ven sin filtros. Una franja sin contenido no aparece.
+- Con menos de 10 anuncios, el espacio libre invita a publicar. Nunca se muestran anuncios de ejemplo.
+
 ## Enlaces compartidos
 `/negocio/...` y `/anuncio/...` pasan por `api/pagina.js`, según `rewrites` en `vercel.json`. Si Supabase no responde, la función entrega la página normal. Otro hosting necesita un equivalente. WhatsApp guarda la vista previa por un tiempo, así que un cambio de foto puede tardar en verse.
 

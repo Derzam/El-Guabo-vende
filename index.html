@@ -56,17 +56,19 @@ nav [aria-current=page]{font-weight:700;box-shadow:inset 0 -3px var(--sun)}
 #pitch :focus-visible{outline-color:#fff}
 .go.pub{background:var(--sun);color:#0a1f17;justify-self:start}
 
-.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);}
-.say{padding-block:clamp(36px,5vw,72px);display:grid;gap:22px;align-content:center}
-h1{font-size:clamp(33px,3.9vw,54px)}
-.say p{font-size:18px;max-width:36ch;color:#d5e3da}
-.cats{display:flex;gap:6px;height:clamp(320px,32vw,430px)}
-.cinta{flex:1 0 44px;height:var(--h);border:0;padding:20px 0 34px;background:var(--c);color:#0a1f17;display:flex;align-items:center;gap:14px;writing-mode:vertical-rl;font-stretch:75%;font-weight:700;font-size:clamp(17px,1.55vw,22px);line-height:1;white-space:nowrap;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 18px),0 100%);transition:height .35s cubic-bezier(.2,.8,.2,1),opacity .2s;animation:cae .6s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i)*35ms);transform-origin:top}
-.cinta:hover{height:calc(var(--h) + 5%)}
-.cinta[aria-pressed=true]{height:100%}
+#pitch{position:relative}
+.hero{position:relative;min-height:clamp(400px,35vw,640px);display:flex;align-items:center}
+.paisaje{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right bottom}
+.hero>.w{position:relative;z-index:1}.say{width:min(100%,590px);padding-block:36px 72px;display:grid;gap:20px}
+h1{font-size:clamp(35px,4.4vw,66px)}
+.say p{font-size:19px;max-width:34ch}
+.colgar{background:var(--bg);color:var(--ink)}
+.cats{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:10px;height:204px}
+.cinta{height:var(--h);border:0;padding:20px 8px 30px;background:var(--c);color:#0a1f17;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;font-stretch:80%;font-weight:700;font-size:18px;line-height:1.12;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 20px),0 100%);transition:height .35s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.cinta svg.i{width:36px;height:36px;stroke-width:1.7}
+.cinta:hover,.cinta[aria-pressed=true]{height:100%}
 .cats:has([aria-pressed=true]) .cinta:not([aria-pressed=true]):not(:hover){opacity:.45}
-.cinta:focus-visible{outline:3px solid #0a1f17;outline-offset:-7px}
-@keyframes cae{from{transform:scaleY(0)}}
+#pitch .cinta:focus-visible{outline:3px solid #0a1f17;outline-offset:-7px}
 
 #shop{background:var(--leaf);color:#fff}#shop :focus-visible{outline-color:#fff}
 .store{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px clamp(20px,3vw,44px);align-items:center;padding-block:clamp(24px,4vw,48px)}
@@ -89,6 +91,33 @@ h1{font-size:clamp(33px,3.9vw,54px)}
 #ttl{font-size:clamp(30px,4vw,46px);padding-block:36px 6px}
 .note{color:var(--soft);min-height:24px;margin-bottom:14px}
 .txt{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;min-height:44px;padding:0}
+
+/* Franjas de la portada */
+.franja{padding-block:clamp(30px,4vw,52px)}
+.cab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 20px;margin-bottom:18px}.cab h2,.franja h2{font-size:clamp(24px,2.6vw,34px)}
+#dest{background:var(--panel)}#dest .card .pic{background:var(--bg)}
+.fila{display:grid;grid-auto-flow:column;grid-auto-columns:min(300px,62vw);gap:18px;overflow-x:auto;padding:5px;margin:-5px}
+.card:has(.dest) .pic img+i{display:none}
+.vecs{display:flex;flex-wrap:wrap;gap:18px}.vec{flex:1 1 360px}
+.vec{position:relative;display:flex;gap:18px;align-items:center;border:1px solid var(--line);border-radius:18px;padding:18px}
+.vec .logo{width:112px;border-radius:14px}.vec>div:last-child{flex:1}.vec h3{font-size:21px;line-height:1.2;overflow-wrap:anywhere}.vec .ver{margin-top:6px}
+.vec p{margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vec.tuyo{background:var(--panel);border-color:transparent}.vec.tuyo p{display:block}
+#lugares{background:#8fd3d0;color:#0a1f17}#lugares :focus-visible{outline-color:#0a1f17}
+.sitios{display:flex;flex-wrap:wrap;gap:0 clamp(22px,3.4vw,52px);margin-top:8px}
+.sitios button{border:0;background:none;padding:4px 0;min-height:52px;font-stretch:75%;font-weight:800;font-size:clamp(32px,4.1vw,58px);line-height:1.05;letter-spacing:-.02em;text-decoration:underline transparent;text-decoration-thickness:4px;text-underline-offset:8px;transition:text-decoration-color .2s}
+.sitios button:hover{text-decoration-color:currentColor}
+.pasos{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:28px clamp(24px,4vw,64px);align-items:start}
+.pasos>div{display:grid;justify-items:start;gap:14px}.pasos>div p{font-size:18px;max-width:32ch}
+.pasos ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.pasos li>i{display:grid;place-items:center;width:76px;height:104px;padding-bottom:16px;background:var(--c);color:#0a1f17;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 16px),0 100%)}
+.pasos li svg.i{width:38px;height:38px;stroke-width:1.7}.pasos h3{font-size:20px;line-height:1.2;margin-top:14px}.pasos li p{margin-top:6px;max-width:34ch}
+.invita{border-radius:16px;background:var(--sun);color:#0a1f17;padding:clamp(20px,2.4vw,34px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:14px}
+.invita h3{font-stretch:75%;font-weight:800;font-size:34px;line-height:.98;letter-spacing:-.02em}.invita .go{background:#0b3325;color:#fff}
+.invita :focus-visible{outline-color:#0a1f17}
+.ancha{grid-column:1/-1}.ancha h3{font-size:clamp(40px,5vw,68px)}.ancha p{font-size:18px;max-width:40ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:44px;border:2px solid #0a1f17;background:none;border-radius:24px;padding:0 16px;font-weight:600}.chips button:hover{background:#0a1f17;color:#fff}
+@media(min-width:1000px){.ancha{grid-column:var(--n)/-1}.uno{grid-row:span 2}}
 
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,236px),1fr));gap:34px 18px;padding-bottom:40px}
 .mas{display:flex;justify-content:center;padding-bottom:40px}
@@ -170,11 +199,11 @@ footer p{max-width:60ch;font-size:17px}footer p+p{margin-top:12px}.legal{display
 [hidden]{display:none!important}
 
 @media(max-width:860px){
- .hero{grid-template-columns:minmax(0,1fr);gap:0;padding-inline:0;border-top:0}
+ .hero{min-height:0;display:block}.say{padding-block:28px 0;gap:14px}.paisaje{position:static;display:block;height:clamp(262px,52vw,404px);object-position:78% bottom;margin-top:-66px}
+ .pasos{grid-template-columns:minmax(0,1fr)}
  .links2{display:none}.secs{flex:1;gap:0;padding:0;box-shadow:none}.secs button{flex:1}
- .cats{order:-1;height:216px;gap:5px;overflow-x:auto;overflow-y:hidden;padding-inline:max(16px,3vw);scrollbar-width:none}
- .cinta{flex:1 0 50px;font-size:18px;padding:14px 0 28px;gap:10px;--h:var(--hm)!important}
- .say{padding:22px max(16px,3vw) 30px;gap:16px}
+ .cats{display:flex;height:158px;gap:7px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin-inline:calc(-1*max(16px,3vw));padding-inline:max(16px,3vw)}
+ .cinta{flex:none;width:104px;font-size:16px;padding:14px 6px 26px;gap:9px}.cinta svg.i{width:30px;height:30px}
  #body{grid-template-columns:minmax(0,1fr)}.gal>.pic{flex:none;min-height:0;aspect-ratio:4/3}
  footer .w{grid-template-columns:minmax(0,1fr)}
 }
@@ -192,6 +221,9 @@ footer p{max-width:60ch;font-size:17px}footer p+p{margin-top:12px}.legal{display
  .bar{padding-block:22px 14px}.bar h2{width:100%}.seg{flex:1 0 100%}.bar select{flex:1}.seg button{flex:1;padding:0 8px}
  #list{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 12px}
  .first .pic{aspect-ratio:4/3;min-height:0}
+ .fila{gap:12px;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}
+ .vecs{flex-wrap:nowrap;gap:12px;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}.vec{flex:1 0 82%;padding:14px;gap:14px}.vec .logo{width:88px}.pasos ol{grid-template-columns:minmax(0,1fr);gap:20px}.pasos li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:0 18px;align-content:center}.pasos li>i{grid-row:1/3}.pasos h3{margin-top:6px;align-self:end}
+ .invita h3{font-size:29px}.ancha h3{font-size:42px}.invita:not(.ancha) .go{padding:0 18px;width:100%}
  .store{align-items:start;gap:16px}.store .info{display:contents}.store h1{align-self:center}.store .info>:not(h1){grid-column:1/-1}.store .wa{width:100%}
  .panel{padding:16px}.panel .go{width:100%}.pf{flex-direction:column}
  .price{font-size:25px}
@@ -212,9 +244,10 @@ footer p{max-width:60ch;font-size:17px}footer p+p{margin-top:12px}.legal{display
  <form class="find" id="sf" role="search"><div class="box"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg><input id="q" type="search" enterkeyhint="search" placeholder="Buscar anuncios" aria-label="Buscar anuncios"><select id="zone" aria-label="Parroquia"></select></div><button class="go">Buscar</button></form></div>
  <div class="w menu"><div class="secs" role="group" aria-label="Secciones"><button data-sec="p" aria-pressed="false">Productos</button><button data-sec="s" aria-pressed="false">Servicios</button><button id="shops">Negocios</button></div><div class="links2" id="links2" role="group" aria-label="Categorías"></div></div>
 </header>
-<section id="pitch" aria-label="Categorías"><div class="w hero"><div class="say"><h1>Lo que vende la gente de El Guabo</h1><p>Busca productos y servicios, o publica lo que tú ofreces.</p><button class="go pub" data-new>Publicar anuncio</button></div>
- <div class="cats" id="cats" role="group" aria-label="Filtrar por categoría"></div></div></section>
+<section id="pitch" aria-label="Bienvenida"><div class="hero"><div class="w" style="width:100%"><div class="say"><h1>Lo que vende la gente de El Guabo</h1><p>Busca productos y servicios, o publica lo que tú ofreces.</p><button class="go pub" data-new>Publicar anuncio</button></div></div><img class="paisaje" src="/paisaje.svg" alt="" width="1600" height="760" fetchpriority="high"></div>
+ <div class="colgar"><div class="w"><div class="cats" id="cats" role="group" aria-label="Filtrar por categoría"></div></div></div></section>
 <section id="shop" aria-label="Negocio" hidden></section>
+<section id="dest" class="franja" aria-labelledby="hdest" hidden><div class="w"><div class="cab"><h2 id="hdest">Destacados</h2></div><div class="fila" id="ldest"></div></div></section>
 <main class="w" id="main">
  <div id="tools" class="bar"><h2 id="what">Todos los anuncios</h2><div class="seg" id="kind" role="group" aria-label="Tipo de anuncio"></div><select id="sort" aria-label="Ordenar"><option value="new">Más recientes</option><option value="low">Menor precio</option><option value="high">Mayor precio</option></select></div>
  <h2 id="ttl" hidden></h2>
@@ -223,6 +256,10 @@ footer p{max-width:60ch;font-size:17px}footer p+p{margin-top:12px}.legal{display
  <div id="list"></div>
  <div class="mas"><button class="go" id="mas" data-more hidden>Ver más anuncios</button></div>
 </main>
+<section id="vecinos" class="franja" aria-labelledby="hvec" hidden><div class="w"><div class="cab"><h2 id="hvec">Negocios de aquí</h2><button class="txt" data-shops>Ver todos los negocios</button></div><div class="vecs" id="lvec"></div></div></section>
+<section id="lugares" class="franja" aria-labelledby="hlug" hidden><div class="w"><h2 id="hlug">Busca cerca de ti</h2><div class="sitios" id="sitios"></div></div></section>
+<section id="pasos" class="franja" aria-labelledby="hpas" hidden><div class="w pasos"><div><h2 id="hpas">Vende en tres pasos</h2><p>Publicar es gratis. Solo necesitas una cuenta y tu número de WhatsApp.</p><button class="go" data-new>Publicar anuncio</button></div>
+ <ol><li style="--c:#ffd000"><i><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l1.500-2h5L16 7h4v12H4z"/><circle cx="12" cy="13" r="3.500"/></svg></i><h3>Publica tu anuncio</h3><p>Pon fotos, el precio y una descripción clara.</p></li><li style="--c:#7ddc8b"><i><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 12l2.500 2.500L15.500 10"/></svg></i><h3>Lo revisamos</h3><p>Una persona lo mira antes de que aparezca en el sitio.</p></li><li style="--c:#ff9ec4"><i><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5"/></svg></i><h3>Te escriben por WhatsApp</h3><p>Acuerdas el pago y la entrega directamente con quien compra.</p></li></ol></div></section>
 <footer><div class="w"><h2>Trata directo y compra con cuidado</h2><div><p>El precio y la entrega se acuerdan por WhatsApp. Encuéntrate en un lugar público y revisa el producto antes de pagar.</p><p>Cada anuncio se revisa antes de aparecer, pero eso no garantiza el producto ni el trabajo. Si algo está mal, abre el anuncio y repórtalo.</p><p class="legal"><a href="/privacidad">Política de privacidad</a><a href="/terminos">Términos y condiciones</a></p></div></div></footer>
 
 <dialog id="view" aria-label="Detalle del anuncio"><button class="x" data-close aria-label="Cerrar">×</button><div id="body"></div></dialog>
@@ -284,12 +321,13 @@ footer p{max-width:60ch;font-size:17px}footer p+p{margin-top:12px}.legal{display
 {
 const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const zones=['El Guabo','Barbones','La Iberia','Tendales','Río Bonito'];
-// Una cinta de color por categoría, como las que marcan la edad de los racimos de banano. [nombre, color, largo %, largo en celular %]
-const cats={agro:['Productos agro','#ffd000',94,97],hogar:['Hogar','#7ddc8b',58,70],ropa:['Ropa y calzado','#ff9ec4',84,92],tecno:['Celulares y tecnología','#6f97ff',97,100],moto:['Vehículos y repuestos','#e6dfc8',88,100],arreglo:['Arreglos y oficios','#ff9a1f',76,94],belleza:['Belleza y salud','#c0a6ff',90,86],flete:['Transporte y fletes','#5cc8f0',80,96],otros:['Otros','#ff6a3d',62,72]};
+// Una cinta de color por categoría, como las que marcan la edad de los racimos de banano. [nombre, color, largo %]
+const cats={agro:['Productos agro','#ffd000',94],hogar:['Hogar','#7ddc8b',80],ropa:['Ropa y calzado','#ff9ec4',90],tecno:['Celulares y tecnología','#6f97ff',98],moto:['Vehículos y repuestos','#e6dfc8',88],arreglo:['Arreglos y oficios','#ff9a1f',95],belleza:['Belleza y salud','#c0a6ff',84],flete:['Transporte y fletes','#5cc8f0',92],otros:['Otros','#ff6a3d',78]};
+const iconos={agro:'M12 21v-9M12 12c0-4-3-6-7-6 0 4 3 6 7 6zM12 9c0-3 2-5 7-5 0 4-3 6-7 6',hogar:'M4 11l8-7 8 7v9H4zM10 20v-6h4v6',ropa:'M9 4l-6 4 2 4 2-1v9h10v-9l2 1 2-4-6-4c-1 2-5 2-6 0z',tecno:'M7 3h10v18H7zM11 18h2',moto:'M4 16v-4l2-5h12l2 5v4zM4 12h16M6 16v3M18 16v3M8 14h.01M16 14h.01',arreglo:'M14 6a4.500 4.500 0 0 1 6-2l-3 3 1 2 3-1a4.500 4.500 0 0 1-6 5l-7 7-3-3 7-7a4.500 4.500 0 0 1 2-4z',belleza:'M8.500 8L20 18M8.500 16L20 6M6 9.500a2.500 2.500 0 1 1 0-5 2.500 2.500 0 0 1 0 5zM6 19.500a2.500 2.500 0 1 1 0-5 2.500 2.500 0 0 1 0 5z',flete:'M2 6h12v10H2zM14 10h4l4 3v3h-8M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',otros:'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8'};
 
 const C=window.CONFIG||{},db=C.url&&C.key?supabase.createClient(C.url,C.key):null;
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('gv-'+k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem('gv-'+k,JSON.stringify(v))}catch{}},drop=k=>{try{localStorage.removeItem('gv-'+k)}catch{}};
-let pub=[],total=0,next=0,turn=0,own=[],queue=[],reports=[],flagged=[],saved=[],shown=null,job=0,store=null,slug='',biz=null,ask=null,bids=[],stats=new Map,pricing='',logo=null,user=null,admin=false,fav=get('fav',[]),tab='home',kind='',cat='',editing=null,photos=[],self=false,after=null,timer,failed=false,loading=true,mode='in';
+let pub=[],total=0,next=0,turn=0,own=[],queue=[],reports=[],flagged=[],saved=[],shown=null,job=0,store=null,slug='',biz=null,ask=null,bids=[],stats=new Map,vecinos=[],pricing='',logo=null,user=null,admin=false,fav=get('fav',[]),tab='home',kind='',cat='',editing=null,photos=[],self=false,after=null,timer,failed=false,loading=true,mode='in';
 const COLS='id,owner,kind,title,price,cat,descr,who,tel,place,ship,zones,hours,price_from,photo,photos,sold,status,reason,rev,created_at,approved_at,top_until';
 const PAGE=24,seen=new Map,keep=r=>(r.forEach(a=>seen.set(a.id,a)),r),byId=i=>seen.get(i);
 const money=a=>a.price==null?'A convenir':(a.price_from?'Desde $':'$')+Number(a.price).toLocaleString('en-US',{minimumFractionDigits:a.price%1?2:0,maximumFractionDigits:2});
@@ -344,8 +382,8 @@ async function some(ids){const r=[];for(let i=0;i<ids.length;i+=100)r.push(activ
 async function load(){
  if(!db){loading=false;return draw()}
  try{const q=()=>db.from('listings').select(COLS);
-  const [o,p,rep,fv,bz,rq,st]=await Promise.all([user?q().eq('owner',user.id).order('created_at',{ascending:false}):{data:[]},admin?q().eq('status','pending').order('created_at',{ascending:true}):{data:[]},admin?db.from('reports').select('id,listing_id,reason,created_at').order('created_at',{ascending:true}):{data:[]},some(fav),user?db.from('shops').select(SHOP).eq('owner',user.id):{data:[]},user?db.from('shop_requests').select(BID).order('created_at',{ascending:true}):{data:[]},user?db.rpc('my_stats'):{data:[]},page(0,Math.max(PAGE,pub.length))]);
-  if(st.error)console.error(st.error);stats=new Map((st.data||[]).map(x=>[x.listing_id,x]));const asks=ok(rq);biz=ok(bz)[0]||null;ask=asks.find(b=>b.owner===user?.id)||null;bids=admin?asks.filter(b=>b.status==='pending'):[];own=keep(ok(o));queue=keep(ok(p));reports=ok(rep);saved=keep(fv);flagged=keep(await some([...new Set(reports.map(r=>r.listing_id))]));failed=false}catch(e){console.error(e);failed=true}
+  const [o,p,rep,fv,bz,rq,st,vc]=await Promise.all([user?q().eq('owner',user.id).order('created_at',{ascending:false}):{data:[]},admin?q().eq('status','pending').order('created_at',{ascending:true}):{data:[]},admin?db.from('reports').select('id,listing_id,reason,created_at').order('created_at',{ascending:true}):{data:[]},some(fav),user?db.from('shops').select(SHOP).eq('owner',user.id):{data:[]},user?db.from('shop_requests').select(BID).order('created_at',{ascending:true}):{data:[]},user?db.rpc('my_stats'):{data:[]},db.from('shops').select(SHOP).order('verified',{ascending:false}).order('name').limit(6),page(0,Math.max(PAGE,pub.length))]);
+  if(st.error||vc.error)console.error(st.error||vc.error);vecinos=vc.data||[];stats=new Map((st.data||[]).map(x=>[x.listing_id,x]));const asks=ok(rq);biz=ok(bz)[0]||null;ask=asks.find(b=>b.owner===user?.id)||null;bids=admin?asks.filter(b=>b.status==='pending'):[];own=keep(ok(o));queue=keep(ok(p));reports=ok(rep);saved=keep(fv);flagged=keep(await some([...new Set(reports.map(r=>r.listing_id))]));failed=false}catch(e){console.error(e);failed=true}
  loading=false;$('list').removeAttribute('aria-busy');$('mas').disabled=false;draw()}
 function rows(){
  if(tab==='mine')return own;if(tab==='review')return [...queue,...flagged];
@@ -369,8 +407,19 @@ function panel(){const b=ask||biz,p=$('panel');
  `<section class="panel">${mark(b)}<div><h3>${esc(b.name)}</h3>${ver(biz)}<p class="meta">${ask?ask.status==='pending'?biz?'Tus cambios están en revisión. Mientras tanto se ve la versión anterior.':'En revisión. Te avisaremos aquí cuando se apruebe.':biz?'Tus cambios no se aprobaron. La versión anterior sigue visible.':'Tu página no se aprobó.':'Tu página está publicada.'}</p>${ask?.reason?`<p class="why">Motivo: ${esc(ask.reason)}</p>`:''}<div class="acts">${biz?`<button class="txt" data-shop="${esc(biz.slug)}">Ver página</button><button class="txt" data-share="/negocio/${esc(biz.slug)}">Compartir</button>`:''}<button class="txt" data-biz>Editar datos</button><button class="txt" data-nobiz>Eliminar página</button></div></div><button class="go" data-new>Agregar anuncio</button></section>`}
 function front(){const s=tab==='shop'&&!failed?store:null,e=$('shop');e.hidden=!s;document.title=s?`${s.name} · Guabo Vende`:'Guabo Vende';if(!s)return;
  e.innerHTML=`<div class="w store">${mark(s)}<div class="info"><h1>${esc(s.name)}</h1><p>${esc(s.descr)}</p><p class="facts">${ver(s)}<span>${esc(s.addr?`${s.addr}, ${s.place}`:s.place)}</span>${s.hours?`<span>${esc(s.hours)}</span>`:''}</p><div class="acts"><a class="wa" target="_blank" rel="noopener" href="${wa(s.tel,`Hola, vi la página de ${s.name} en Guabo Vende.`)}">Escribir por WhatsApp</a><button class="txt" data-share="/negocio/${esc(s.slug)}">Compartir</button>${s.owner===user?.id?'<button class="txt" data-mine>Administrar</button>':''}${admin?`<button class="txt" data-verify="${s.verified?'':'1'}">${s.verified?'Quitar verificado':'Marcar verificado'}</button><button class="txt" data-bid="${esc(s.owner)}">Retirar del sitio</button>`:''}</div></div></div>`}
+function card(a,big,guardar){const id=esc(a.id),st=state(a);return `<article class="card${big?' first':''}${a.sold||a.status==='rejected'?' gone':''}"><div class="pic">${pic(a,big)}</div>${st?`<span class="tag">${st}</span>`:esTop(a)?'<span class="tag dest">Destacado</span>':''}${guardar?`<button class="fav" data-fav="${id}" aria-pressed="${fav.includes(a.id)}" aria-label="Guardar ${esc(a.title)}">${heart}</button>`:''}${tab==='mine'&&pricing===a.id?`<form class="pf" data-pf="${id}"><input inputmode="decimal" aria-label="Nuevo precio en dólares" placeholder="A convenir" value="${a.price??''}"><button class="go">Guardar</button></form>`:`<p class="price">${money(a)}</p>`}<h3><button class="open" data-open="${id}"${a.photo?'':` aria-label="${esc(a.title)}"`}>${a.photo?esc(a.title):''}</button></h3><p class="meta">${esc(a.place)} · ${when(a)}</p>${tab==='mine'?`${a.approved_at?`<p class="stat">${counts(stats.get(a.id)?.views||0,stats.get(a.id)?.taps||0)}</p>`:''}${esTop(a)?`<p class="stat">Destacado hasta el ${until(a.top_until)}</p>`:''}${a.reason?`<p class="why">Motivo: ${esc(a.reason)}</p>`:''}<div class="acts"><button class="txt" data-edit="${id}">Editar</button>${biz&&a.status==='approved'?`<button class="txt" data-price="${id}">${pricing===a.id?'Cancelar':'Cambiar precio'}</button>`:''}${a.status==='approved'?`<button class="txt" data-sold="${id}">${a.sold?'Volver a publicar':biz?'Marcar agotado':'Marcar vendido'}</button>`:''}<button class="txt" data-del="${id}">Eliminar</button></div>`:''}</article>`}
+// Con pocos anuncios, el espacio libre invita a publicar. n es la columna donde empieza.
+function invita(r,pocos){if(!r.length)return '';const c=r.length<4,n=pocos&&r[0].photo?3:r.length+1;
+ return `<div class="invita${c?` ancha${n===3&&pocos?' uno':''}`:''}" style="--n:${n}"><h3>¿Y tú qué vendes?</h3><p>${c?'Publicar es gratis. Elige una categoría para empezar.':'Publicar es gratis.'}</p>${c?`<div class="chips">${Object.entries(cats).map(([k,[l]])=>`<button data-new="${k}">${l}</button>`).join('')}</div>`:'<button class="go" data-new>Publicar</button>'}</div>`}
+// Franjas de la portada: solo se ven sin filtros, y las que no tienen contenido no aparecen.
+function franjas(libre,feat){$('dest').hidden=!feat.length;$('ldest').innerHTML=feat.map(a=>card(a,false,true)).join('');
+ $('lugares').hidden=$('pasos').hidden=!libre;$('vecinos').hidden=!libre||!vecinos.length&&!!(biz||ask);
+ // Con tres negocios o más, la franja sube antes de los anuncios.
+ const v=$('vecinos'),m=$('main'),sube=vecinos.length>2;if(sube!==(v.nextElementSibling===m))m[sube?'before':'after'](v);
+ $('lvec').innerHTML=!libre?'':vecinos.map(b=>`<article class="vec">${mark(b)}<div><h3><button class="open" data-shop="${esc(b.slug)}">${esc(b.name)}</button></h3>${ver(b)}<p>${esc(b.descr)}</p></div></article>`).join('')+(biz||ask?'':'<div class="vec tuyo"><div><h3>¿Tienes un negocio?</h3><p>Crea su página con logo, horario y todos tus anuncios.</p><button class="txt" data-biz>Crear la página</button></div></div>')}
 function draw(){
- const r=failed?[]:rows(),home=tab==='home',lista=home||pub1(tab),shops=tab==='shops';panel();front();
+ const r=failed?[]:rows(),home=tab==='home',lista=home||pub1(tab),shops=tab==='shops',libre=home&&!loading&&!failed&&!!db&&!kind&&!cat&&!$('zone').value&&!$('q').value.trim();
+ const top=libre&&$('sort').value==='new'?r.filter(esTop):[],feat=top.length<r.length?top:[],resto=feat.length?r.filter(a=>!esTop(a)):r,pocos=home&&libre&&resto.length===1;panel();front();franjas(libre,feat);
  $('pitch').hidden=!home||!!$('q').value.trim();$('tools').hidden=!home;$('ttl').hidden=home;$('ttl').textContent={shops:'Negocios de El Guabo',shop:store?'Productos y servicios':'',mine:biz||ask?'Mi negocio':'Mis anuncios',favs:'Anuncios guardados',review:'Por revisar'}[tab]||'';
  for(const t of['favs','mine','review'])tab===t?$(t).setAttribute('aria-current','page'):$(t).removeAttribute('aria-current');
  shops?$('shops').setAttribute('aria-current','page'):$('shops').removeAttribute('aria-current');$('mine').hidden=!user;$('mine').lastElementChild.textContent=biz||ask?'Mi negocio':'Mis anuncios';$('review').hidden=!admin;$('review').lastElementChild.textContent=queue.length+flagged.length+bids.length?`Revisión (${queue.length+flagged.length+bids.length})`:'Revisión';$('acc').lastElementChild.textContent=user?'Salir':'Entrar';
@@ -378,8 +427,8 @@ function draw(){
  $('kind').innerHTML=[['','Todo'],['p','Productos'],['s','Servicios']].map(([v,l])=>`<button data-kind="${v}" aria-pressed="${kind===v}">${l}</button>`).join('');
  document.querySelectorAll('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===cat));
  document.querySelectorAll('[data-sec]').forEach(b=>b.setAttribute('aria-pressed',home&&kind===b.dataset.sec));
- const sec={p:'Productos',s:'Servicios'}[kind];$('what').textContent=cat?cats[cat][0]+(sec?` · ${sec}`:''):sec||'Todos los anuncios';
- $('list').innerHTML=shops&&r.length?r.map(b=>`<article class="card shop">${mark(b)}<h3><button class="open" data-shop="${esc(b.slug)}">${esc(b.name)}</button></h3>${ver(b)}<p>${esc(b.descr)}</p><p class="meta">${esc(b.place)}</p></article>`).join(''):r.map((a,i)=>{const id=esc(a.id),st=state(a),big=home&&!i&&r.length>2&&a.photo;return `<article class="card${big?' first':''}${a.sold||a.status==='rejected'?' gone':''}"><div class="pic">${pic(a,big)}</div>${st?`<span class="tag">${st}</span>`:esTop(a)?'<span class="tag dest">Destacado</span>':''}${lista||tab==='favs'?`<button class="fav" data-fav="${id}" aria-pressed="${fav.includes(a.id)}" aria-label="Guardar ${esc(a.title)}">${heart}</button>`:''}${tab==='mine'&&pricing===a.id?`<form class="pf" data-pf="${id}"><input inputmode="decimal" aria-label="Nuevo precio en dólares" placeholder="A convenir" value="${a.price??''}"><button class="go">Guardar</button></form>`:`<p class="price">${money(a)}</p>`}<h3><button class="open" data-open="${id}"${a.photo?'':` aria-label="${esc(a.title)}"`}>${a.photo?esc(a.title):''}</button></h3><p class="meta">${esc(a.place)} · ${when(a)}</p>${tab==='mine'?`${a.approved_at?`<p class="stat">${counts(stats.get(a.id)?.views||0,stats.get(a.id)?.taps||0)}</p>`:''}${esTop(a)?`<p class="stat">Destacado hasta el ${until(a.top_until)}</p>`:''}${a.reason?`<p class="why">Motivo: ${esc(a.reason)}</p>`:''}<div class="acts"><button class="txt" data-edit="${id}">Editar</button>${biz&&a.status==='approved'?`<button class="txt" data-price="${id}">${pricing===a.id?'Cancelar':'Cambiar precio'}</button>`:''}${a.status==='approved'?`<button class="txt" data-sold="${id}">${a.sold?'Volver a publicar':biz?'Marcar agotado':'Marcar vendido'}</button>`:''}<button class="txt" data-del="${id}">Eliminar</button></div>`:''}</article>`}).join('')||empty($('q').value||$('zone').value||kind||cat);
+ const sec={p:'Productos',s:'Servicios'}[kind];$('what').textContent=cat?cats[cat][0]+(sec?` · ${sec}`:''):sec||(libre&&$('sort').value==='new'?'Recién publicados':'Todos los anuncios');
+ $('list').innerHTML=shops&&r.length?r.map(b=>`<article class="card shop">${mark(b)}<h3><button class="open" data-shop="${esc(b.slug)}">${esc(b.name)}</button></h3>${ver(b)}<p>${esc(b.descr)}</p><p class="meta">${esc(b.place)}</p></article>`).join(''):(resto.map((a,i)=>card(a,home&&!i&&a.photo&&(r.length>2||pocos),lista||tab==='favs')).join('')+(libre&&next>=total&&resto.length<10?invita(resto,pocos):''))||empty($('q').value||$('zone').value||kind||cat);
 }
 // Una visita y un toque por anuncio, por día y por navegador. Sin datos de la persona; si falla, no molesta.
 function hit(a,tap){if(!a||a.status!=='approved'||a.sold||admin||a.owner===user?.id)return;const day=new Date().toDateString(),k=(tap?'w':'v')+a.id;let h=get('hits',{});if(h.day!==day)h={day,k:[]};if(h.k.includes(k))return;h.k.push(k);put('hits',h);
@@ -454,9 +503,9 @@ const F=$('f').elements,names=['title','price','cat','descr','who','tel','place'
 const kinds=()=>{const s=F.kind.value==='s';$('lzones').hidden=$('lfrom').hidden=!s;$('lhours').hidden=!s};
 function showPhoto(){$('pbox').hidden=!photos.length;$('thumbs').innerHTML=photos.map((p,i)=>`<div class="th"><button type="button" data-cover="${i}" aria-label="Usar la foto ${i+1} como portada">${p.url?`<img src="${esc(p.url)}" alt="">`:thumb(p.path)}</button>${i?'':'<span>Portada</span>'}<button type="button" class="rm" data-rm="${i}" aria-label="Quitar la foto ${i+1}"></button></div>`).join('');live()}
 function live(){const d=read(),c=color(d),photo=photos[0],u=photo?.url||(photo?.path&&src(photo.path)),n=/^\d{1,8}([.,]\d{1,2})?$/.test(d.price)?+d.price.replace(',','.'):null;$('lpic').innerHTML=u?`<img src="${esc(u)}" alt=""><i style="--c:${c}"></i>`:sign(d.title||'Así se verá tu anuncio',c);$('lprice').textContent=money({price:n,price_from:d.kind==='s'&&d.price_from});$('lmeta').textContent=`${cats[d.cat][0]} · ${d.place}`}
-function write(a){if(!db)return;if(!user){after=()=>write();return account('up')}
+function write(a,c){if(!db)return;if(!user){after=()=>write(null,c);return account('up')}
  $('f').reset();editing=a||null;const d=a||{...get('me',{}),...(biz?{who:biz.name,tel:biz.tel,place:biz.place}:{}),...get('draft',{})};
- names.forEach(n=>{if(d[n]!=null&&d[n]!=='')F[n].value=d[n]});if(!F.cat.value)F.cat.selectedIndex=0;if(d.kind)F.kind.value=d.kind;F.ship.checked=!!d.ship;F.price_from.checked=!!d.price_from;kinds();job++;$('save').disabled=false;photos=a?all(a).map(path=>({path})):[];showPhoto();
+ names.forEach(n=>{if(d[n]!=null&&d[n]!=='')F[n].value=d[n]});if(!F.cat.value)F.cat.selectedIndex=0;if(c)F.cat.value=c;if(d.kind)F.kind.value=d.kind;F.ship.checked=!!d.ship;F.price_from.checked=!!d.price_from;kinds();job++;$('save').disabled=false;photos=a?all(a).map(path=>({path})):[];showPhoto();
  $('err').textContent='';$('ft').textContent=a?'Editar anuncio':'Publicar anuncio';$('rule').textContent=a?.status==='approved'?biz?'Si solo cambias el precio, se publica al instante. Con otros cambios, el anuncio sale del sitio hasta que se apruebe de nuevo.':'Al guardar, el anuncio sale del sitio hasta que se apruebe de nuevo.':'Tu anuncio aparecerá en el sitio cuando lo aprobemos.';$('save').textContent='Enviar a revisión';$('form').showModal();$('form').scrollTop=0}
 const read=()=>({...Object.fromEntries(names.map(n=>[n,F[n].value.trim()])),kind:F.kind.value,ship:F.ship.checked,price_from:F.price_from.checked});
 $('f').addEventListener('input',()=>{kinds();live();if(!editing)put('draft',read())});
@@ -528,7 +577,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){
  else if(d.shop){go('shop',d.shop);document.querySelectorAll('dialog[open]').forEach(x=>x.close())}else if(d.share)share(d.share);else if(d.bid)bid(d.bid);else if('top' in d)feature(+d.top,b);else if('verify' in d)verify(!!d.verify);else if('bok' in d)judge(true);else if('bno' in d)judge(false);else if('mine' in d)go('mine');
  else if('biz' in d)edit();else if('nobiz' in d){if(d.sure)unbiz();else{b.dataset.sure=1;b.textContent='Confirmar: eliminar página'}}
  else if(d.price){pricing=pricing===d.price?'':d.price;draw();document.querySelector('.pf input')?.select()}
- else if('reset' in d)reset();else if('home' in d)go('home');else if('more' in d)list(true);else if('new' in d)write();else if('reload' in d)load();
+ else if('reset' in d)reset();else if('home' in d)go('home');else if('more' in d)list(true);else if('new' in d)write(null,d.new);else if('shops' in d)go('shops');else if(d.zone){$('zone').value=d.zone;find();$('main').scrollIntoView()}else if('reload' in d)load();
  else if(d.edit)write(byId(d.edit));
  else if(d.cover){photos.unshift(...photos.splice(d.cover,1));showPhoto()}else if(d.rm){photos.splice(d.rm,1);showPhoto()}
  else if(d.foto){const i=$('body').querySelector('.gal>.pic img');i.src=src(all(shown)[d.foto]);b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}
@@ -541,7 +590,8 @@ $('zone').innerHTML='<option value="">Todo el cantón</option>'+zones.map(z=>`<o
 $('place').innerHTML=$('bplace').innerHTML=zones.map(z=>`<option>${z}</option>`).join('');
 $('cat').innerHTML=Object.entries(cats).map(([k,[l]])=>`<option value="${k}">${l}</option>`).join('');
 $('links2').innerHTML=Object.entries(cats).slice(0,-1).map(([k,[l]])=>`<button data-cat="${k}" aria-pressed="false">${l}</button>`).join('');
-$('cats').innerHTML=Object.entries(cats).map(([k,[l,c,h,m]],i)=>`<button class="cinta" data-cat="${k}" aria-pressed="false" style="--c:${c};--h:${h}%;--hm:${m}%;--i:${i}">${l}</button>`).join('');
+$('cats').innerHTML=Object.entries(cats).map(([k,[l,c,h]])=>`<button class="cinta" data-cat="${k}" aria-pressed="false" style="--c:${c};--h:${h}%"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${iconos[k]}"/></svg>${l}</button>`).join('');
+$('sitios').innerHTML=zones.map(z=>`<button data-zone="${z}">${z}</button>`).join('');
 let wait;const find=()=>{clearTimeout(wait);nav('home');list();draw()};$('q').oninput=()=>{clearTimeout(wait);wait=setTimeout(find,250)};$('zone').onchange=$('sort').onchange=find;
 // Un afiche ancho o muy alto se muestra entero; una foto normal llena el cuadro.
 document.addEventListener('load',e=>{const i=e.target;if(i.matches?.('.pic img')){const k=i.naturalWidth/i.naturalHeight;i.classList.toggle('entera',k>1.4||k<.7)}},true);
